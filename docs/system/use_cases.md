@@ -1,8 +1,10 @@
 # ĐẶC TẢ USE CASE VÀ SƠ ĐỒ CHỨC NĂNG
 ## Hệ Thống Quản Lý Trạm Giao Nhận (Delivery Hub Management System)
 **Môn học:** IT3180 - Công nghệ phần mềm  
-**Phiên bản:** 1.0  
-**Ngày cập nhật:** 29/10/2026  
+**Phiên bản:** 1.1  
+**Ngày cập nhật:** 30/11/2026  
+
+> **Lưu ý Spec-Driven:** Tài liệu này đóng vai trò sơ đồ tổng quan toàn hệ thống. Đặc tả chi tiết từng phân hệ theo cấu trúc phân cấp **Chức năng (`Fxx`) $\rightarrow$ Use Case (`UCxx`) $\rightarrow$ User Story (`US`) $\rightarrow$ Business Rule (`BR`) & Acceptance Criteria (`AC`) $\rightarrow$ Test Case (`TC`)** và bảng truy vết 2 chiều được tách riêng tại [`docs/specs/README.md`](../specs/README.md) và [`docs/specs/traceability-matrix.md`](../specs/traceability-matrix.md).
 
 ---
 
@@ -174,10 +176,10 @@ flowchart LR
 * **Luồng sự kiện chính (Thêm mới):**
   1. Quản lý truy cập mục "Quản lý nhân viên" và nhấn "Thêm mới nhân viên".
   2. Giao diện hiển thị biểu mẫu bao gồm:
-     * Họ và tên, Email, Số điện thoại, CCCD.
+     * Họ và tên, Email, Số điện thoại.
      * Vai trò: Hub Manager, Hub Staff, hoặc Shipper.
      * Trạm làm việc (Hub): Admin có thể chọn trạm bất kỳ, Manager mặc định gắn với trạm của mình.
-     * Tên đăng nhập và Mật khẩu khởi tạo.
+     * Tên đăng nhập và Mật khẩu khởi tạo (tối thiểu 8 ký tự).
   3. Quản lý điền đầy đủ thông tin hợp lệ và nhấn "Lưu".
   4. Hệ thống kiểm tra ràng buộc: Email, Số điện thoại, Tên đăng nhập không được trùng lặp.
   5. Hệ thống mã hóa mật khẩu, lưu thông tin vào bảng `users`, gửi thông báo tạo thành công.
@@ -203,7 +205,7 @@ flowchart LR
      * Ghi chú đơn hàng (ví dụ: "Cho xem hàng, không cho thử").
   3. Nhân viên nhấn "Xác nhận tạo đơn".
   4. Hệ thống kiểm tra tính hợp lệ của dữ liệu (SĐT 10 số, trọng lượng > 0...).
-  5. Hệ thống tự động sinh mã vận đơn duy nhất dạng quy chuẩn (VD: `HUB-20261029-XXXX`).
+  5. Hệ thống tự động sinh mã vận đơn duy nhất dạng quy chuẩn `TRK-YYYYMMDD-XXXXXX` (VD: `TRK-20261029-A1B2C3`).
   6. Hệ thống lưu bản ghi vào bảng `orders`, đồng thời tạo một bản ghi lịch sử trạng thái đầu tiên trong `order_status_logs`.
   7. Hệ thống hiển thị popup thành công kèm tùy chọn: "In phiếu gửi / Mã Barcode".
 * **Luồng rẽ nhánh / Ngoại lệ:**
