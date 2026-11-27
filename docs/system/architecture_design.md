@@ -243,3 +243,47 @@ Khi bảo vệ trước các thầy cô bộ môn Công nghệ phần mềm, nh�
    * *Single Responsibility Principle (SRP):* Mỗi Use Case chỉ giải quyết một ca sử dụng duy nhất.
    * *Dependency Inversion Principle (DIP):* Tầng Application và Domain không phụ thuộc vào tầng Database; ngược lại tầng Database phải phụ thuộc vào các Interface do Domain định nghĩa.
 3. **Tính Tiến hóa (Evolvability):** Nhóm áp dụng mô hình **Modular Monolith**. Khi doanh nghiệp mở rộng quy mô, hoàn toàn có thể bóc tách từng folder trong `src/application/use-cases/` thành các Microservices độc lập mà không cần phải viết lại logic cốt lõi.
+
+---
+
+## 7. Ngôn ngữ Phát triển, Framework, Cấu hình Phần mềm & Giai đoạn Phát triển
+
+### 7.1. Ngôn ngữ Phát triển & Runtime
+| Thành phần | Công nghệ / Phiên bản | Vai trò trong hệ thống |
+| :--- | :--- | :--- |
+| **Ngôn ngữ chính** | **TypeScript `^5.6.0`** (target `ES2022`, `module: esnext`, `moduleResolution: bundler`) | Viết toàn bộ Domain, Application, Infrastructure, Server Actions và UI React; ép quy tắc không dùng `: any` qua `verify_loops.mjs`. |
+| **Runtime** | **Node.js `20-alpine`** (trên Docker Production) & ESM (`"type": "module"`) | Thực thi Next.js Standalone Server, Prisma Client và script kiểm thử `tsx`. |
+| **Ngôn ngữ truy vấn & giao diện** | **SQL (PostgreSQL 16)**, **HTML5 / CSS3** | Lưu trữ quan hệ chuẩn ACID và dựng giao diện Web responsive (Desktop POS & Mobile Shipper). |
+
+### 7.2. Framework, Thư viện & Công cụ Phát triển
+| Nhóm | Công nghệ & Phiên bản (`package.json`) | Mục đích sử dụng |
+| :--- | :--- | :--- |
+| **Fullstack Web Framework** | **Next.js `^16.4.3`** (App Router, Server Actions) | Định tuyến, SSR/RSC, bảo vệ session qua Server Actions và build gói `standalone`. |
+| **UI Library & Styling** | **React `^19.3.1`**, **Tailwind CSS `^3.4.19`**, **Lucide React `^1.64.0`**, `clsx`, `tailwind-merge` | Xây dựng giao diện theo chuẩn KiotViet Design System (High-Density Table, Row Expansion, POS). |
+| **ORM & Cơ sở dữ liệu** | **Prisma `^5.22.0`** (`@prisma/client`), **PostgreSQL 16 (`postgres:16-alpine`)** | Quản lý schema (`schema.prisma`), migration, transaction ACID và truy vấn an toàn kiểu dữ liệu. |
+| **Validation & Bảo mật** | **Zod `^4.6.7`**, **bcryptjs `^2.4.3`**, **jsonwebtoken `^9.0.3`** | Validate DTOs đầu vào (chống XSS/SSRF/DoS tràn số), băm mật khẩu và cấp/thu hồi JWT trong HTTP-Only Cookie. |
+| **Kiểm thử & Guardrails** | **tsx `^4.19.0`** (`node --test`), **`scripts/verify_loops.mjs`** | Chạy unit/integration/E2E test và tự động kiểm tra 5 vòng kỷ luật Clean Architecture. |
+
+### 7.3. Cấu hình Phần mềm & Môi trường (`Configuration`)
+1. **Cấu hình TypeScript & Next.js:**
+   * [`tsconfig.json`](../../tsconfig.json): `target: "ES2022"`, `jsx: "react-jsx"`, biên dịch `src/**/*.ts(x)` và tách riêng `tests/` cho `tsx`.
+   * [`next.config.mjs`](../../next.config.mjs): bật `output: 'standalone'`, `reactStrictMode: true`, `poweredByHeader: false` và gắn 6 OWASP Security Headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `Content-Security-Policy: frame-ancestors 'none'`, `Permissions-Policy`).
+2. **Cấu hình Biến môi trường Fail-Fast ([`src/infrastructure/config/env.ts`](../../src/infrastructure/config/env.ts)):**
+   * Nạp `.env` qua `dotenv` và kiểm định ngay lúc khởi động bằng Zod (`parseEnv()` + `Object.freeze`):
+     * `DATABASE_URL`: Chuỗi kết nối PostgreSQL (bắt buộc).
+     * `JWT_SECRET`: Khóa bí mật ký JWT, tối thiểu **32 ký tự** (tự động fail nếu thiếu hoặc quá ngắn).
+     * `JWT_EXPIRES_IN`: Thời hạn phiên đăng nhập (mặc định `1d`).
+     * `NODE_ENV`: `development` | `test` | `production` (mặc định `development`).
+     * `PORT`: Cổng ứng dụng (mặc định `3000` local/Docker, `10000` trên Render).
+3. **Cấu hình Đóng gói & Hạ tầng ([`Dockerfile`](../../Dockerfile), [`deploy/docker-compose.yml`](../../deploy/docker-compose.yml), [`render.yaml`](../../render.yaml)):**
+   * Docker Multi-stage build (`deps` $\rightarrow$ `builder` $\rightarrow$ `runner`), chạy dưới user non-root `nextjs:nodejs` (UID/GID `1001`), có `HEALTHCHECK` tới `GET /api/health` và tự chạy `prisma migrate deploy` trong `docker-entrypoint.sh`.
+   * Docker Compose ghép dịch vụ `postgres:16-alpine` (volume `pgdata_production`, port host `5434:5432`) với `app` qua bridge network `delivery_hub_network`.
+
+### 7.4. Các Giai đoạn Phát triển Dự án (Development Roadmap)
+
+| Giai đoạn | Mục tiêu & Phạm vi Chức năng | Sản phẩm đầu ra chính (Deliverables) | Trạng thái |
+| :--- | :--- | :--- | :---: |
+| **Giai đoạn 0: Khởi tạo & Thiết kế Kiến trúc** | Phân tích bài toán Delivery Hub, dựng khung Clean Architecture 5 tầng, thiết kế ERD 8 bảng, bộ quy tắc `AGENTS.md` và `verify_loops.mjs`. | Tài liệu `docs/system/*.md`, `schema.prisma`, bộ guardrail tự động 5 vòng. | Hoàn thành |
+| **Giai đoạn 1 (Sprint 1): Xác thực, Nhân sự & Đơn hàng cơ bản** | Triển khai 3 phân hệ cốt lõi: **`F01`** (`UC01`–`UC03` Đăng nhập, Brute-Force Defense, Đổi MK, Hồ sơ), **`F02`** (`UC04`–`UC08` CRUD & Khóa nhân viên, Phân tuyến Shipper, Hub Isolation), **`F03`** (`UC09`–`UC14` Tạo đơn tính cước tự động, Tra cứu, Sửa, Hủy, Import). | Bộ Spec `F01`–`F03`, Ma trận truy vết, UI KiotViet + Server Actions + 68 Domain/Application unit tests (Sprint 1). | **Trọng tâm bảo vệ Sprint 1** |
+| **Giai đoạn 2 (Sprint 2): Điều phối & Vận hành Trạm** | Triển khai **`F04`** (`UC15`–`UC20`): Quét barcode Inbound check-in + âm thanh beep, gán lô đơn cho Shipper, giao thành công (ảnh POD + GPS + COD), xử lý giao thất bại (giới hạn 3 lần) & xuất trạm chuyển hoàn. | Spec `F04`, màn hình `/shipments/*` và `/shipper/deliveries`, `shipment_use_cases.test.ts`. | Đã hoàn thiện code & spec nền |
+| **Giai đoạn 3 (Sprint 3): Đối soát COD, Tra cứu Công khai & Triển khai** | Triển khai **`F05`** (`UC21`–`UC22` KPI trạm & Đối soát COD chống Double-Spending), **`F06`** (`UC23` Tra cứu vận đơn công khai che PII), kiểm thử E2E toàn luồng và đóng gói Docker/Cloud Render. | Spec `F05`–`F06`, màn hình `/hub/dashboard`, `/hub/cod-settlements`, `/tracking`, Docker & E2E tests. | Đã hoàn thiện code & spec nền |
