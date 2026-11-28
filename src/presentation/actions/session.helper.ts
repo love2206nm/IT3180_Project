@@ -6,13 +6,16 @@
  */
 
 import { cookies } from 'next/headers';
-import type { UserRole } from '../../domain';
+import { USER_ROLE, type UserRole } from '../../domain';
 import type { SecurityContext, Result } from '../../application/interfaces';
 import { success, failure } from '../../application/interfaces';
 import { appContainer } from '../../infrastructure/di';
 
 /** Tên định danh Cookie lưu phiên JWT */
 export const AUTH_COOKIE_NAME = 'auth_token';
+
+/** Tên định danh Cookie lưu Bưu cục đang chọn riêng cho ADMIN */
+export const ADMIN_HUB_COOKIE_NAME = 'admin_active_hub';
 
 /** Thời gian sống của Cookie: 7 ngày (tính bằng giây) */
 export const AUTH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
@@ -162,6 +165,7 @@ export async function setAuthCookie(token: string): Promise<void> {
 export async function clearAuthCookie(): Promise<void> {
   if (mockCookieStore !== null) {
     mockCookieStore.delete(AUTH_COOKIE_NAME);
+    mockCookieStore.delete(ADMIN_HUB_COOKIE_NAME);
     return;
   }
 
@@ -174,7 +178,118 @@ export async function clearAuthCookie(): Promise<void> {
       path: '/',
       maxAge: 0,
     });
+    cookieStore.set(ADMIN_HUB_COOKIE_NAME, '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
+    });
   } catch {
     // Bỏ qua lỗi ngữ cảnh khi kiểm thử
   }
+}
+
+/**
+ * Đọc ID bưu cục đang được Admin chọn trên thanh điều hướng từ Cookie.
+ * @returns {Promise<string | null>}
+ */
+export async function getAdminActiveHubCookie(): Promise<string | null> {
+  if (mockCookieStore !== null) {
+    return mockCookieStore.get(ADMIN_HUB_COOKIE_NAME) ?? null;
+  }
+
+  try {
+    const cookieStore = await cookies();
+    const val = cookieStore.get(ADMIN_HUB_COOKIE_NAME)?.value?.trim();
+    return val && val.length > 0 ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lưu hoặc xóa Cookie chọn Bưu cục đang thao tác của Admin.
+ * @param {string | null} hubId ID bưu cục hoặc null để chuyển về chế độ Toàn quốc
+ * @returns {Promise<void>}
+ */
+export async function setAdminActiveHubCookie(hubId: string | null): Promise<void> {
+  const normalized = hubId?.trim() || null;
+
+  if (mockCookieStore !== null) {
+    if (normalized) {
+      mockCookieStore.set(ADMIN_HUB_COOKIE_NAME, normalized);
+    } else {
+      mockCookieStore.delete(ADMIN_HUB_COOKIE_NAME);
+    }
+    return;
+  }
+
+  try {
+    const cookieStore = await cookies();
+    if (normalized) {
+      cookieStore.set(ADMIN_HUB_COOKIE_NAME, normalized, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: AUTH_COOKIE_MAX_AGE,
+      });
+    } else {
+      cookieStore.set(ADMIN_HUB_COOKIE_NAME, '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 0,
+      });
+    }
+  } catch {
+    // Bỏ qua lỗi ngữ cảnh khi kiểm thử
+  }
+}
+
+/**
+ * Xác định hubId hiệu lực cho phiên làm việc hiện tại:
+ * - Non-Admin luôn bị khóa cứng theo session.hubId (Hub Isolation).
+ * - ADMIN lấy từ cookie admin_active_hub (hoặc null nếu đang xem Toàn quốc).
+ *
+ * @param {SecurityContext} session Ngữ cảnh bảo mật của người dùng
+ * @returns {Promise<string | null>}
+ */
+export async function getEffectiveHubId(session: SecurityContext): Promise<string | null> {
+  if (session.role !== USER_ROLE.ADMIN) {
+    return session.hubId ? String(session.hubId) : null;
+  }
+  return getAdminActiveHubCookie();
+}
+
+/**
+ * Xác định hubId bắt buộc cho các thao tác kho / COD (UC15, UC16, UC20, UC22):
+ * Ưu tiên explicitHubId -> effectiveHubId -> trạm ACTIVE đầu tiên trong hệ thống (cho Admin Toàn quốc).
+ *
+ * @param {SecurityContext} session Ngữ cảnh bảo mật
+ * @param {string | null} [explicitHubId] ID trạm truyền tường minh
+ * @returns {Promise<string | null>}
+ */
+export async function resolveRequiredHubId(
+  session: SecurityContext,
+  explicitHubId?: string | null
+): Promise<string | null> {
+  if (session.role !== USER_ROLE.ADMIN) {
+    return session.hubId ? String(session.hubId) : null;
+  }
+
+  const trimmedExplicit = explicitHubId?.trim();
+  if (trimmedExplicit) {
+    return trimmedExplicit;
+  }
+
+  const activeCookieHub = await getAdminActiveHubCookie();
+  if (activeCookieHub) {
+    return activeCookieHub;
+  }
+
+  const hubs = await appContainer.hubRepository.findAll();
+  return hubs.length > 0 && hubs[0].getId() ? String(hubs[0].getId()) : null;
 }

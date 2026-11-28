@@ -2,15 +2,15 @@
 
 /**
  * @file page.tsx
- * @description Màn hình Quét Inbound Nhập Kho Bưu Cục.
- * Hỗ trợ súng quét mã vạch tốc độ cao, âm thanh phản hồi Web Audio API,
+ * @description Màn hình Nhập Kho Bưu Cục (Inbound Check-in).
+ * Hỗ trợ nhập mã vận đơn thủ công, âm thanh phản hồi Web Audio API,
  * và kết nối trực tiếp với Server Action checkInHubAction.
  * @module app/(dashboard)/shipments/inbound
  */
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useTransition, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { ScanBarcode, ArrowLeft, CheckCircle2, AlertCircle, Volume2, VolumeX, Package, Sparkles } from 'lucide-react';
+import { PackageCheck, ArrowLeft, CheckCircle2, AlertCircle, Volume2, VolumeX, Package, Sparkles } from 'lucide-react';
 import { Button } from '../../../../presentation/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../../../presentation/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../../presentation/components/ui/table';
@@ -18,7 +18,6 @@ import { OrderStatusBadge } from '../../../../presentation/components/ui/badge';
 import { checkInHubAction } from '../../../../presentation/actions/shipment.actions';
 import { isSuccess } from '../../../../application/interfaces';
 import { useAudioFeedback } from '../../../../presentation/hooks/use-audio-feedback';
-import { useBarcodeScanner } from '../../../../presentation/hooks/use-barcode-scanner';
 import { ORDER_STATUS } from '../../../../domain/constants/order-status.constant';
 
 interface ScannedItem {
@@ -71,11 +70,23 @@ export default function InboundScanPage() {
     });
   };
 
-  const { inputRef, focus, handleManualSubmit } = useBarcodeScanner({
-    onScan: processScan,
-    minLength: 5,
-    autoFocus: true,
-  });
+  const [trackingCodeInput, setTrackingCodeInput] = useState<string>('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const handleManualSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    const trimmed = trackingCodeInput.trim().toUpperCase();
+    if (trimmed.length < 5) {
+      return;
+    }
+    setTrackingCodeInput('');
+    processScan(trimmed);
+    inputRef.current?.focus();
+  };
 
   const successCount = scannedList.filter((s) => s.status === 'SUCCESS').length;
 
@@ -91,11 +102,11 @@ export default function InboundScanPage() {
           </Link>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <ScanBarcode className="w-6 h-6 text-primary" />
-              Quét Inbound Nhập Kho Trạm
+              <PackageCheck className="w-6 h-6 text-primary" />
+              Nhập Kho Bưu Cục (Inbound Check-in)
             </h1>
             <p className="text-xs text-slate-500">
-              Chế độ máy quét mã vạch tốc độ cao tại cửa kho bưu cục, tự động cập nhật trạng thái AT_HUB vào CSDL
+              Nhập mã vận đơn tại cửa kho bưu cục, tự động cập nhật trạng thái AT_HUB vào CSDL
             </p>
           </div>
         </div>
@@ -118,20 +129,22 @@ export default function InboundScanPage() {
         </div>
       </div>
 
-      {/* Main Barcode Scanner Input Box */}
+      {/* Main Inbound Check-in Input Box */}
       <Card className="border-primary/30 bg-gradient-to-br from-blue-50/60 via-white to-blue-50/20 shadow-md">
         <CardContent className="p-6">
           <form onSubmit={handleManualSubmit} className="space-y-3">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-primary" />
-              Cửa Nhận Tín Hiệu Súng Bắn Mã Vạch (Barcode / QR Scanner)
+              Nhập Mã Vận Đơn Check-in Nhập Kho
             </label>
 
             <div className="relative">
-              <ScanBarcode className="w-6 h-6 absolute left-4 top-3.5 text-primary animate-pulse" />
+              <PackageCheck className="w-6 h-6 absolute left-4 top-3.5 text-primary" />
               <input
                 ref={inputRef}
-                placeholder="Đặt con trỏ tại đây và bóp cò máy quét (hoặc gõ mã và nhấn Enter)..."
+                value={trackingCodeInput}
+                onChange={(e) => setTrackingCodeInput(e.target.value)}
+                placeholder="Nhập mã vận đơn (VD: TRK-...) và nhấn Enter..."
                 disabled={isPending}
                 className="w-full h-14 pl-14 pr-32 text-base font-mono font-bold uppercase text-slate-900 bg-white border-2 border-primary/50 rounded-2xl shadow-inner focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary placeholder:text-slate-400 placeholder:font-normal placeholder:text-xs"
                 autoComplete="off"
@@ -147,7 +160,7 @@ export default function InboundScanPage() {
               </Button>
             </div>
             <p className="text-[11px] text-slate-400 italic">
-              Mẹo: Hệ thống tự động nhận dạng chuỗi kết thúc của súng quét (CR/LF Enter) và phát tiếng Beep tức thì.
+              Mẹo: Nhấn Enter sau khi nhập mã vận đơn để xác nhận check-in nhanh và phát âm thanh phản hồi.
             </p>
           </form>
         </CardContent>
@@ -158,7 +171,7 @@ export default function InboundScanPage() {
         <CardHeader className="flex items-center justify-between py-3 px-5 bg-slate-50/50">
           <CardTitle className="text-xs uppercase tracking-wider text-slate-500 flex items-center gap-2">
             <Package className="w-4 h-4 text-primary" />
-            Danh Sách Kiện Hàng Vừa Quét Nhập Kho (Phiên Hiện Tại)
+            Danh Sách Kiện Hàng Vừa Nhập Kho (Phiên Hiện Tại)
           </CardTitle>
           <span className="text-[11px] font-mono text-slate-400">{scannedList.length} lượt thao tác</span>
         </CardHeader>
@@ -183,7 +196,7 @@ export default function InboundScanPage() {
                       {item.status === 'SUCCESS' ? (
                         <OrderStatusBadge status={ORDER_STATUS.AT_HUB} />
                       ) : (
-                        <span className="text-xs text-red-600 font-bold">LỖI QUÉT</span>
+                        <span className="text-xs text-red-600 font-bold">LỖI NHẬP KHO</span>
                       )}
                     </TableCell>
                     <TableCell className="text-xs text-slate-600">
@@ -201,7 +214,7 @@ export default function InboundScanPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-12 text-slate-400">
-                    Chưa có kiện hàng nào được quét. Hãy bắt đầu quét mã kiện hàng đầu tiên!
+                    Chưa có kiện hàng nào được nhập kho. Hãy nhập mã vận đơn đầu tiên ở phía trên!
                   </TableCell>
                 </TableRow>
               )}

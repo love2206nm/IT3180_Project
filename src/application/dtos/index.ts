@@ -28,3 +28,6 @@ export * from './cod.dto';
 
 // Phân hệ 6: Tra cứu Vận đơn Công khai (UC23)
 export * from './tracking.dto';
+
+// Phân hệ 7: Quản lý Bưu cục & Tuyến giao (UC24 - UC28)
+export * from './hub.dto';

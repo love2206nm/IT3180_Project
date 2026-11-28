@@ -7,13 +7,18 @@ import { Button } from '../../../../presentation/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../../presentation/components/ui/table';
 import { RoleBadge, UserStatusBadge } from '../../../../presentation/components/ui/badge';
 import { Dialog } from '../../../../presentation/components/ui/dialog';
-import { Input } from '../../../../presentation/components/ui/input';
 import { StaffFormDialog } from '../../../../presentation/components/staff/staff-form-dialog';
+import { ZoneManagementDialog } from '../../../../presentation/components/hubs/zone-management-dialog';
 import { USER_ROLE, type UserRole } from '../../../../domain/constants/roles.constant';
-import { USER_STATUS, type UserStatus } from '../../../../domain/constants/user-status.constant';
+import { USER_STATUS } from '../../../../domain/constants/user-status.constant';
 import { useServerAction } from '../../../../presentation/hooks/use-server-action';
 import { useAudioFeedback } from '../../../../presentation/hooks/use-audio-feedback';
 import { isSuccess, isFailure } from '../../../../application/interfaces';
+import { getCurrentUserAction } from '../../../../presentation/actions/auth.actions';
+import {
+  getHubListAction,
+  getDeliveryZonesByHubAction,
+} from '../../../../presentation/actions/hub.actions';
 import {
   getStaffListAction,
   createStaffAction,
@@ -22,9 +27,13 @@ import {
   assignShipperZoneAction,
 } from '../../../../presentation/actions/staff.actions';
 import type { CreateStaffInputDTO, UpdateStaffInputDTO, StaffItemDTO } from '../../../../application/dtos/staff.dto';
+import type { HubItemDTO, DeliveryZoneItemDTO } from '../../../../application/dtos/hub.dto';
 
 export default function HubStaffManagementPage() {
   const [staffList, setStaffList] = useState<StaffItemDTO[]>([]);
+  const [hubs, setHubs] = useState<HubItemDTO[]>([]);
+  const [currentUserRole, setCurrentUserRole] = useState<UserRole | undefined>(undefined);
+  const [currentUserHubId, setCurrentUserHubId] = useState<string | null>(null);
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [isForbidden, setIsForbidden] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,14 +43,31 @@ export default function HubStaffManagementPage() {
   // Assign Zone State
   const [isAssignZoneOpen, setIsAssignZoneOpen] = useState(false);
   const [selectedShipper, setSelectedShipper] = useState<StaffItemDTO | null>(null);
-  const [zoneIdInput, setZoneIdInput] = useState('81');
+  const [availableZones, setAvailableZones] = useState<DeliveryZoneItemDTO[]>([]);
+  const [isLoadingZones, setIsLoadingZones] = useState(false);
+  const [zoneIdInput, setZoneIdInput] = useState('');
+  const [isZoneCreateModalOpen, setIsZoneCreateModalOpen] = useState(false);
 
   const { playSuccess, playError } = useAudioFeedback();
 
-  // Load staff list from real DB
+  // Load staff list, current user context, and hubs from real DB
   const loadStaffList = async () => {
     setIsLoadingList(true);
-    const res = await getStaffListAction({ page: 1, limit: 50 });
+    const [res, userRes, hubsRes] = await Promise.all([
+      getStaffListAction({ page: 1, limit: 50 }),
+      getCurrentUserAction(),
+      getHubListAction({}),
+    ]);
+
+    if (isSuccess(userRes)) {
+      setCurrentUserRole(userRes.data.role);
+      setCurrentUserHubId(userRes.data.hubId);
+    }
+
+    if (isSuccess(hubsRes)) {
+      setHubs(hubsRes.data);
+    }
+
     if (isSuccess(res)) {
       setStaffList(res.data.items);
       setIsForbidden(false);
@@ -179,10 +205,28 @@ export default function HubStaffManagementPage() {
     await executeUpdate(formData);
   };
 
-  const handleOpenAssignZone = (staff: StaffItemDTO) => {
+  const loadZonesForShipper = async (hubId: string | null): Promise<void> => {
+    if (!hubId) {
+      setAvailableZones([]);
+      setZoneIdInput('');
+      return;
+    }
+    setIsLoadingZones(true);
+    const zonesRes = await getDeliveryZonesByHubAction({ hubId });
+    if (isSuccess(zonesRes)) {
+      setAvailableZones(zonesRes.data);
+      setZoneIdInput(zonesRes.data.length > 0 ? zonesRes.data[0].id : '');
+    } else {
+      setAvailableZones([]);
+      setZoneIdInput('');
+    }
+    setIsLoadingZones(false);
+  };
+
+  const handleOpenAssignZone = async (staff: StaffItemDTO) => {
     setSelectedShipper(staff);
-    setZoneIdInput(staff.hubId ? String(staff.hubId) : '81');
     setIsAssignZoneOpen(true);
+    await loadZonesForShipper(staff.hubId);
   };
 
   const handleConfirmAssignZone = async (e: React.FormEvent) => {
@@ -379,7 +423,9 @@ export default function HubStaffManagementPage() {
           setSelectedStaff(null);
         }}
         staff={selectedStaff}
-        currentHubId={selectedStaff?.hubId ?? '81'}
+        currentHubId={selectedStaff?.hubId ?? currentUserHubId ?? hubs[0]?.id ?? null}
+        hubs={hubs}
+        userRole={currentUserRole}
         onSubmitCreate={handleSubmitCreate}
         onSubmitUpdate={handleSubmitUpdate}
         isPending={isCreatePending || isUpdatePending}
@@ -393,24 +439,46 @@ export default function HubStaffManagementPage() {
           setSelectedShipper(null);
         }}
         title={`Phân Tuyến Giao Hàng Cho ${selectedShipper?.fullName ?? 'Shipper'}`}
-        description="Gán địa bàn hoạt động / tuyến đường cố định cho tài xế để tối ưu quãng đường giao hàng."
+        description="Gán địa bàn hoạt động / tuyến đường thuộc bưu cục cho tài xế."
         size="sm"
       >
         <form onSubmit={handleConfirmAssignZone} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Chọn Tuyến Giao Hàng
-            </label>
-            <select
-              value={zoneIdInput}
-              onChange={(e) => setZoneIdInput(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
-            >
-              <option value="81">Tuyến 81: Tuyến Dịch Vọng Hậu (MOCK-ZONE-HN-01)</option>
-              <option value="82">Tuyến 82: Tuyến Mai Dịch (MOCK-ZONE-HN-02)</option>
-              <option value="3">Tuyến 3: Tuyến Dịch Vọng Hậu (ZONE-CG-01)</option>
-              <option value="4">Tuyến 4: Tuyến Mai Dịch (ZONE-CG-02)</option>
-            </select>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-semibold text-slate-700">
+                Chọn Tuyến Giao Hàng
+              </label>
+              {selectedShipper?.hubId && (
+                <button
+                  type="button"
+                  onClick={() => setIsZoneCreateModalOpen(true)}
+                  className="text-[11px] font-semibold text-[#0066CC] hover:underline"
+                >
+                  + Quản lý / Tạo tuyến mới
+                </button>
+              )}
+            </div>
+
+            {isLoadingZones ? (
+              <div className="text-xs text-slate-400 py-2">Đang tải danh sách tuyến...</div>
+            ) : availableZones.length === 0 ? (
+              <div className="p-2.5 rounded border border-amber-200 bg-amber-50 text-[11px] text-amber-800">
+                Bưu cục của Shipper này chưa có tuyến giao nào. Vui lòng bấm &quot;+ Quản lý / Tạo tuyến mới&quot; để thêm tuyến trước.
+              </div>
+            ) : (
+              <select
+                value={zoneIdInput}
+                onChange={(e) => setZoneIdInput(e.target.value)}
+                required
+                className="w-full h-9 px-3 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              >
+                {availableZones.map((zone) => (
+                  <option key={zone.id} value={zone.id}>
+                    [{zone.code}] {zone.name} ({zone.ward ? `${zone.ward}, ` : ''}{zone.district})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -426,12 +494,29 @@ export default function HubStaffManagementPage() {
             >
               Hủy
             </Button>
-            <Button type="submit" variant="primary" size="sm" isLoading={isAssignZonePending}>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              isLoading={isAssignZonePending}
+              disabled={!zoneIdInput}
+            >
               Xác Nhận Phân Tuyến
             </Button>
           </div>
         </form>
       </Dialog>
+
+      <ZoneManagementDialog
+        isOpen={isZoneCreateModalOpen}
+        onClose={() => setIsZoneCreateModalOpen(false)}
+        hubId={selectedShipper?.hubId ?? null}
+        hubName={selectedShipper?.hubName ?? undefined}
+        onZoneCreated={(created) => {
+          setAvailableZones((prev) => [...prev, created]);
+          setZoneIdInput(created.id);
+        }}
+      />
     </div>
   );
 }

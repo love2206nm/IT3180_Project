@@ -56,6 +56,12 @@ import {
   GetHubStatisticsUseCase,
   CreateCODSettlementUseCase,
   ReviewCODSettlementUseCase,
+  GetHubListUseCase,
+  CreateHubUseCase,
+  UpdateHubUseCase,
+  ToggleHubStatusUseCase,
+  GetDeliveryZonesByHubUseCase,
+  CreateDeliveryZoneUseCase,
 } from '../../application/use-cases';
 
 /**
@@ -121,6 +127,14 @@ export class AppContainer {
   private _createCODSettlementUseCase?: CreateCODSettlementUseCase;
   private _reviewCODSettlementUseCase?: ReviewCODSettlementUseCase;
 
+  // Phân hệ 7: Quản lý Bưu cục & Tuyến giao (UC24 - UC28)
+  private _getHubListUseCase?: GetHubListUseCase;
+  private _createHubUseCase?: CreateHubUseCase;
+  private _updateHubUseCase?: UpdateHubUseCase;
+  private _toggleHubStatusUseCase?: ToggleHubStatusUseCase;
+  private _getDeliveryZonesByHubUseCase?: GetDeliveryZonesByHubUseCase;
+  private _createDeliveryZoneUseCase?: CreateDeliveryZoneUseCase;
+
   /**
    * Khởi tạo Container với các Singletons mặc định (hoặc nhận overrides khi chạy mock tests).
    * @param {ContainerDependencies} [overrides] Tùy chọn ghi đè dependencies
@@ -170,6 +184,12 @@ export class AppContainer {
     this._getHubStatisticsUseCase = undefined;
     this._createCODSettlementUseCase = undefined;
     this._reviewCODSettlementUseCase = undefined;
+    this._getHubListUseCase = undefined;
+    this._createHubUseCase = undefined;
+    this._updateHubUseCase = undefined;
+    this._toggleHubStatusUseCase = undefined;
+    this._getDeliveryZonesByHubUseCase = undefined;
+    this._createDeliveryZoneUseCase = undefined;
 
     if (overrides.userRepository) this.userRepository = overrides.userRepository;
     if (overrides.hubRepository) this.hubRepository = overrides.hubRepository;
@@ -343,6 +363,42 @@ export class AppContainer {
           this.codSettlementRepository,
           this.hubRepository,
           this.userRepository
+        )),
+    };
+  }
+
+  /**
+   * Phân hệ 7: Quản lý Bưu cục & Tuyến giao (UC24 - UC28)
+   */
+  public get hubs() {
+    return {
+      getHubList: (): GetHubListUseCase =>
+        (this._getHubListUseCase ??= new GetHubListUseCase(
+          this.hubRepository
+        )),
+      createHub: (): CreateHubUseCase =>
+        (this._createHubUseCase ??= new CreateHubUseCase(
+          this.hubRepository
+        )),
+      updateHub: (): UpdateHubUseCase =>
+        (this._updateHubUseCase ??= new UpdateHubUseCase(
+          this.hubRepository
+        )),
+      toggleHubStatus: (): ToggleHubStatusUseCase =>
+        (this._toggleHubStatusUseCase ??= new ToggleHubStatusUseCase(
+          this.hubRepository,
+          this.orderRepository,
+          this.codSettlementRepository
+        )),
+      getZonesByHub: (): GetDeliveryZonesByHubUseCase =>
+        (this._getDeliveryZonesByHubUseCase ??= new GetDeliveryZonesByHubUseCase(
+          this.deliveryZoneRepository,
+          this.hubRepository
+        )),
+      createDeliveryZone: (): CreateDeliveryZoneUseCase =>
+        (this._createDeliveryZoneUseCase ??= new CreateDeliveryZoneUseCase(
+          this.deliveryZoneRepository,
+          this.hubRepository
         )),
     };
   }

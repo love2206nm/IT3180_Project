@@ -10,14 +10,14 @@
 
 import React, { useState, useTransition, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Package,
   ChevronDown,
   LayoutDashboard,
   PlusCircle,
   FileSpreadsheet,
-  ScanBarcode,
+  PackageCheck,
   Truck,
   RotateCcw,
   Users,
@@ -29,9 +29,16 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { logoutAction } from '../../actions/auth.actions';
+import { switchAdminActiveHubAction } from '../../actions/hub.actions';
 import type { UserRole } from '../../../domain/constants/roles.constant';
 import { USER_ROLE } from '../../../domain/constants/roles.constant';
 import { cn } from '../ui/utils';
+
+export interface HubSelectorOption {
+  id: string;
+  code: string;
+  name: string;
+}
 
 export interface KiotHeaderProps {
   user?: {
@@ -41,6 +48,8 @@ export interface KiotHeaderProps {
     hubName?: string;
     hubId?: number | null;
   };
+  availableHubs?: HubSelectorOption[];
+  activeHubId?: string | null;
 }
 
 /**
@@ -48,9 +57,11 @@ export interface KiotHeaderProps {
  * @param {KiotHeaderProps} props - Thông tin phiên người dùng đăng nhập
  * @returns {React.ReactElement}
  */
-export const KiotHeader: React.FC<KiotHeaderProps> = ({ user }) => {
+export const KiotHeader: React.FC<KiotHeaderProps> = ({ user, availableHubs, activeHubId }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isSwitchingHub, startSwitchTransition] = useTransition();
 
   // Trạng thái mở các dropdown menu
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -76,12 +87,20 @@ export const KiotHeader: React.FC<KiotHeaderProps> = ({ user }) => {
     });
   };
 
+  const handleSwitchHub = (nextHubId: string): void => {
+    startSwitchTransition(async () => {
+      await switchAdminActiveHubAction(nextHubId || null);
+      router.refresh();
+    });
+  };
+
   const isOrdersActive =
     pathname.startsWith('/orders') && !pathname.includes('/orders/create') && !pathname.includes('/orders/import');
   const isShipmentsActive = pathname.startsWith('/shipments');
   const isDashboardActive = pathname === '/hub/dashboard';
   const isCODActive = pathname === '/hub/cod-settlements';
   const isStaffActive = pathname === '/hub/staff';
+  const isHubsActive = pathname.startsWith('/admin/hubs');
   const isTrackingActive = pathname === '/tracking';
 
   return (
@@ -103,12 +122,34 @@ export const KiotHeader: React.FC<KiotHeaderProps> = ({ user }) => {
             </div>
           </Link>
 
-          {/* Hub Selector Badge */}
-          {user?.hubName && (
-            <div className="hidden xl:flex items-center gap-1.5 rounded bg-blue-700/60 px-2.5 py-1 text-xs text-blue-100 border border-blue-500/40">
-              <Building2 className="h-3.5 w-3.5 text-blue-200" />
-              <span className="font-medium text-white">{user.hubName}</span>
+          {/* Hub Selector (Admin có thể chuyển trạm; Nhân sự trạm xem cố định) */}
+          {user?.role === USER_ROLE.ADMIN && availableHubs ? (
+            <div className="hidden lg:flex items-center gap-1.5 rounded bg-blue-700/70 px-2 py-1 text-xs border border-blue-400/50">
+              <Building2 className="h-3.5 w-3.5 text-blue-200 shrink-0" />
+              <select
+                aria-label="Chọn bưu cục thao tác"
+                value={activeHubId ?? ''}
+                disabled={isSwitchingHub}
+                onChange={(e) => handleSwitchHub(e.target.value)}
+                className="bg-transparent text-white font-medium text-xs focus:outline-none cursor-pointer max-w-[190px]"
+              >
+                <option value="" className="text-slate-900 bg-white">
+                  Toàn quốc (Tất cả bưu cục)
+                </option>
+                {availableHubs.map((h) => (
+                  <option key={h.id} value={h.id} className="text-slate-900 bg-white">
+                    {h.code} — {h.name}
+                  </option>
+                ))}
+              </select>
             </div>
+          ) : (
+            user?.hubName && (
+              <div className="hidden xl:flex items-center gap-1.5 rounded bg-blue-700/60 px-2.5 py-1 text-xs text-blue-100 border border-blue-500/40">
+                <Building2 className="h-3.5 w-3.5 text-blue-200" />
+                <span className="font-medium text-white truncate max-w-[190px]">{user.hubName}</span>
+              </div>
+            )
           )}
 
           {/* Desktop Navigation Menus (Dropdown) */}
@@ -201,8 +242,8 @@ export const KiotHeader: React.FC<KiotHeaderProps> = ({ user }) => {
                     onClick={() => setOpenDropdown(null)}
                     className="flex items-center gap-2 px-3 py-2 text-xs hover:bg-blue-50 hover:text-[#0066CC]"
                   >
-                    <ScanBarcode className="h-3.5 w-3.5 text-blue-600" />
-                    <span>Quét nhập kho (Inbound)</span>
+                    <PackageCheck className="h-3.5 w-3.5 text-blue-600" />
+                    <span>Nhập kho bưu cục (Inbound)</span>
                   </Link>
                   <Link
                     href="/shipments/dispatch"
@@ -238,7 +279,7 @@ export const KiotHeader: React.FC<KiotHeaderProps> = ({ user }) => {
               <span>Sổ quỹ COD</span>
             </Link>
 
-            {/* Nhân sự & Bưu cục */}
+            {/* Nhân sự */}
             <Link
               href="/hub/staff"
               className={cn(
@@ -251,6 +292,22 @@ export const KiotHeader: React.FC<KiotHeaderProps> = ({ user }) => {
               <Users className="h-3.5 w-3.5" />
               <span>Nhân sự</span>
             </Link>
+
+            {/* Quản lý Bưu cục (Chỉ Admin) */}
+            {user?.role === USER_ROLE.ADMIN && (
+              <Link
+                href="/admin/hubs"
+                className={cn(
+                  'flex items-center gap-1.5 h-12 px-3 transition-colors',
+                  isHubsActive
+                    ? 'bg-[#0052A3] text-white font-semibold border-b-2 border-white'
+                    : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                )}
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                <span>Bưu cục</span>
+              </Link>
+            )}
 
             {/* Tra cứu công khai */}
             <Link

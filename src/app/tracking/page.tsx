@@ -6,8 +6,9 @@ import { OrderStatusBadge } from '../../presentation/components/ui/badge';
 import { OrderTimeline } from '../../presentation/components/orders/order-timeline';
 import { isSuccess } from '../../application/interfaces';
 import type { PublicTrackingOutputDTO } from '../../application/dtos/tracking.dto';
-import { getCurrentUserSession } from '../../presentation/actions/session.helper';
+import { getCurrentUserSession, getEffectiveHubId } from '../../presentation/actions/session.helper';
 import { KiotHeader } from '../../presentation/components/layout/kiot-header';
+import { HUB_STATUS, USER_ROLE } from '../../domain';
 
 export interface TrackingPageProps {
   searchParams: Promise<{ code?: string }>;
@@ -24,12 +25,27 @@ export default async function TrackingPage({ searchParams }: TrackingPageProps) 
 
   // Kiểm tra phiên đăng nhập của người dùng
   const session = await getCurrentUserSession();
+  const effectiveHubId = session ? await getEffectiveHubId(session) : null;
+  const hubsRes = session
+    ? await appContainer.hubs.getHubList().execute({ status: HUB_STATUS.ACTIVE }, session)
+    : null;
+  const availableHubs = hubsRes && isSuccess(hubsRes)
+    ? hubsRes.data.map((h) => ({ id: h.id, code: h.code, name: h.name }))
+    : [];
+  const matchedHub = effectiveHubId
+    ? availableHubs.find((h) => String(h.id) === String(effectiveHubId))
+    : undefined;
+
   const userProp = session
     ? {
         username: session.username,
         role: session.role,
-        hubId: session.hubId ? Number(session.hubId) : null,
-        hubName: session.hubId ? `Bưu Cục #${session.hubId}` : 'Trung Tâm Toàn Quốc',
+        hubId: effectiveHubId ? Number(effectiveHubId) : null,
+        hubName: matchedHub
+          ? `${matchedHub.code} - ${matchedHub.name}`
+          : session.hubId
+            ? `Bưu Cục #${session.hubId}`
+            : 'Trung Tâm Toàn Quốc',
       }
     : undefined;
 
@@ -56,7 +72,11 @@ export default async function TrackingPage({ searchParams }: TrackingPageProps) 
     <div className="min-h-screen bg-[#F4F5F7] flex flex-col font-sans">
       {/* Header thông minh: Nếu đã đăng nhập thì giữ nguyên KiotHeader với menu tác nghiệp đầy đủ; nếu khách ngoài thì hiện thanh tra cứu công khai */}
       {userProp ? (
-        <KiotHeader user={userProp} />
+        <KiotHeader
+          user={userProp}
+          availableHubs={session?.role === USER_ROLE.ADMIN ? availableHubs : undefined}
+          activeHubId={effectiveHubId}
+        />
       ) : (
         <header className="sticky top-0 z-30 flex h-12 w-full items-center justify-between bg-[#0066CC] px-4 text-white shadow-sm sm:px-8">
           <div className="flex items-center gap-3">

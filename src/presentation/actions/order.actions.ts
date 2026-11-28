@@ -28,7 +28,7 @@ import {
 import type { Result } from '../../application/interfaces';
 import { failure, success, isFailure, isSuccess } from '../../application/interfaces';
 import { appContainer } from '../../infrastructure/di';
-import { requireAuth } from './session.helper';
+import { requireAuth, getEffectiveHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
@@ -81,6 +81,13 @@ export async function createOrderAction(
     const rawData = parseActionInput(input);
     coerceOrderNumericFields(rawData);
 
+    if (!rawData.currentHubId) {
+      const effectiveHubId = await getEffectiveHubId(sessionRes.data);
+      if (effectiveHubId) {
+        rawData.currentHubId = effectiveHubId;
+      }
+    }
+
     const parsed = CreateOrderInputSchema.safeParse(rawData);
     if (!parsed.success) {
       return formatZodFailure(parsed.error);
@@ -123,8 +130,11 @@ export async function getOrderListAction(
       return formatZodFailure(parsed.error);
     }
 
+    const effectiveHubId =
+      parsed.data.currentHubId ?? (await getEffectiveHubId(sessionRes.data)) ?? undefined;
+
     const result = await appContainer.orders.getOrderList().execute(
-      parsed.data,
+      { ...parsed.data, currentHubId: effectiveHubId },
       sessionRes.data
     );
 

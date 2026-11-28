@@ -14,12 +14,15 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { USER_ROLE, type UserRole } from '../../../domain/constants/roles.constant';
 import type { CreateStaffInputDTO, UpdateStaffInputDTO, StaffItemDTO } from '../../../application/dtos/staff.dto';
+import type { HubItemDTO } from '../../../application/dtos/hub.dto';
 
 export interface StaffFormDialogProps {
   isOpen: boolean;
   onClose: () => void;
   staff?: StaffItemDTO | null;
   currentHubId?: string | null;
+  hubs?: HubItemDTO[];
+  userRole?: UserRole;
   onSubmitCreate: (input: CreateStaffInputDTO) => Promise<void>;
   onSubmitUpdate: (input: UpdateStaffInputDTO) => Promise<void>;
   isPending?: boolean;
@@ -30,11 +33,14 @@ export const StaffFormDialog: React.FC<StaffFormDialogProps> = ({
   onClose,
   staff,
   currentHubId,
+  hubs = [],
+  userRole,
   onSubmitCreate,
   onSubmitUpdate,
   isPending = false,
 }) => {
   const isEditing = Boolean(staff);
+  const isAdmin = userRole === USER_ROLE.ADMIN;
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -60,9 +66,9 @@ export const StaffFormDialog: React.FC<StaffFormDialogProps> = ({
       setEmail('');
       setPhone('');
       setRole(USER_ROLE.SHIPPER);
-      setHubId(currentHubId || '');
+      setHubId(currentHubId || hubs[0]?.id || '');
     }
-  }, [staff, currentHubId]);
+  }, [staff, currentHubId, hubs, isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,21 +197,41 @@ export const StaffFormDialog: React.FC<StaffFormDialogProps> = ({
             >
               <option value={USER_ROLE.SHIPPER}>Nhân viên Giao hàng (Shipper)</option>
               <option value={USER_ROLE.HUB_STAFF}>Nhân viên Kho / Điều phối (Staff)</option>
-              <option value={USER_ROLE.HUB_MANAGER}>Quản lý Trạm (Hub Manager)</option>
+              {isAdmin && (
+                <option value={USER_ROLE.HUB_MANAGER}>Quản lý Trạm (Hub Manager)</option>
+              )}
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Mã ID Trạm trực thuộc
+              Bưu cục trực thuộc <span className="text-rose-500">*</span>
             </label>
-            <Input
-              type="text"
-              value={hubId}
-              onChange={(e) => setHubId(e.target.value)}
-              placeholder="VD: 1"
-              disabled={isPending}
-            />
+            {hubs.length > 0 ? (
+              <select
+                value={hubId}
+                onChange={(e) => setHubId(e.target.value)}
+                required
+                disabled={isPending || (!isAdmin && Boolean(currentHubId))}
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-slate-100"
+              >
+                <option value="">-- Chọn bưu cục --</option>
+                {hubs.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.code} — {h.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <Input
+                type="text"
+                value={hubId}
+                onChange={(e) => setHubId(e.target.value)}
+                placeholder="ID trạm làm việc"
+                required
+                disabled={isPending || (!isAdmin && Boolean(currentHubId))}
+              />
+            )}
           </div>
         </div>
 

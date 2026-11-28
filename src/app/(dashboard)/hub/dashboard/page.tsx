@@ -5,14 +5,14 @@ import {
   Truck,
   CheckCircle2,
   Wallet,
-  ScanBarcode,
+  PackageCheck,
   PlusCircle,
   FileSpreadsheet,
   AlertTriangle,
   Users,
 } from 'lucide-react';
 import { appContainer } from '../../../../infrastructure/di';
-import { getCurrentUserSession } from '../../../../presentation/actions/session.helper';
+import { getCurrentUserSession, getEffectiveHubId } from '../../../../presentation/actions/session.helper';
 import { Button } from '../../../../presentation/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../../../presentation/components/ui/card';
 import { OrderStatusBadge } from '../../../../presentation/components/ui/badge';
@@ -20,7 +20,7 @@ import { ORDER_STATUS, type OrderStatus } from '../../../../domain/constants/ord
 
 export default async function HubDashboardPage() {
   const session = await getCurrentUserSession();
-  const targetHubId = session?.hubId ?? undefined;
+  const targetHubId = session ? ((await getEffectiveHubId(session)) ?? undefined) : undefined;
 
   let statsData = null;
   if (session) {
@@ -57,8 +57,8 @@ export default async function HubDashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/shipments/inbound">
             <Button variant="primary" size="sm" className="font-semibold shadow-xs">
-              <ScanBarcode className="w-4 h-4 mr-1.5" />
-              Quét Inbound Nhập Kho
+              <PackageCheck className="w-4 h-4 mr-1.5" />
+              Nhập Kho Bưu Cục
             </Button>
           </Link>
           <Link href="/shipments/dispatch">
