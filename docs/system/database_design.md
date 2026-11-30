@@ -78,7 +78,7 @@ erDiagram
 
     ORDERS {
         bigint id PK
-        varchar tracking_code UK "Mã vận đơn (VD: TRK202610290001)"
+        varchar tracking_code UK "Mã vận đơn (VD: TRK-20261029-000001)"
         bigint current_hub_id FK "Trạm đang lưu giữ"
         bigint assigned_shipper_id FK "Shipper đang phụ trách"
         varchar sender_name "Tên người gửi"

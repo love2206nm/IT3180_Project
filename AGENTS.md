@@ -27,6 +27,11 @@
      ```
    * Chỉ khi toàn bộ Scorecard báo **100% PASS** thì nhiệm vụ mới được coi là hoàn tất.
 
+5. **QUẢN LÝ SPEC THEO TỪNG CHỨC NĂNG (SPEC-DRIVEN DEVELOPMENT):**
+   * Đặc tả nghiệp vụ được tách riêng theo từng phân hệ chức năng tại `docs/specs/F01-*.md` đến `docs/specs/F06-*.md` (xem chỉ mục tại `docs/specs/README.md`). KHÔNG gộp toàn bộ đặc tả vào một file duy nhất để giao cho Agent.
+   * Mọi chức năng phải tuân thủ cây ID phân cấp: **Chức năng (`Fxx`) $\rightarrow$ Use Case (`UCxx`) $\rightarrow$ User Story (`US-xx.yy`) $\rightarrow$ Business Rules (`BR-xx.yy.zz`) & Acceptance Criteria (`AC-xx.yy.zz`) $\rightarrow$ Test Cases (`TC-xx.yy.zz`)**.
+   * Khi thay đổi nghiệp vụ hoặc sửa lỗi, Agent phải đối chiếu và cập nhật đồng bộ bảng truy vết 2 chiều tại `docs/specs/traceability-matrix.md` để bảo đảm truy xuất xuôi (`UC -> US -> AC -> TC`) và truy xuất ngược (`TC -> AC -> US -> BR`).
+
 ---
 
 ### 2. PHÂN TẦNG CLEAN ARCHITECTURE TRONG `src/`
