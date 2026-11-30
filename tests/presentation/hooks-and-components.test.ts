@@ -21,18 +21,18 @@ describe('Presentation Layer: Hooks & Components Module Integrity Test', () => {
     // Kiểm tra exports hooks
     assert.ok(typeof HooksModule.useServerAction === 'function');
     assert.ok(typeof HooksModule.useAudioFeedback === 'function');
-    assert.ok(typeof HooksModule.useBarcodeScanner === 'function');
     assert.ok(typeof HooksModule.useDebounce === 'function');
     assert.ok(typeof HooksModule.useGeolocation === 'function');
 
     // Kiểm tra exports components
     assert.ok(typeof ComponentsModule.OrderTimeline === 'function');
     assert.ok(typeof ComponentsModule.OrderActionControls === 'function');
-    assert.ok(typeof ComponentsModule.BarcodeScannerBox === 'function');
     assert.ok(typeof ComponentsModule.PODCaptureDialog === 'function');
     assert.ok(typeof ComponentsModule.FailedAttemptDialog === 'function');
     assert.ok(typeof ComponentsModule.CODSettlementReviewDialog === 'function');
     assert.ok(typeof ComponentsModule.StaffFormDialog === 'function');
+    assert.ok(typeof ComponentsModule.HubFormDialog === 'function');
+    assert.ok(typeof ComponentsModule.ZoneManagementDialog === 'function');
 
     // Kiểm tra UI primitives (React Component / ForwardRef)
     assert.ok(Boolean(ComponentsModule.Button));

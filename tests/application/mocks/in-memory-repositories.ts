@@ -483,11 +483,9 @@ export class InMemoryDeliveryZoneRepository implements IDeliveryZoneRepository {
         hubId: zone.getHubId(),
         code: zone.getCode(),
         name: zone.getName(),
-        province: zone.getProvince(),
         district: zone.getDistrict(),
         ward: zone.getWard(),
-        createdAt: zone.getCreatedAt(),
-        updatedAt: zone.getUpdatedAt(),
+        description: zone.getDescription(),
       });
       this.zones.set(String(id), zoneWithId);
       return zoneWithId;

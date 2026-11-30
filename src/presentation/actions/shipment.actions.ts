@@ -25,7 +25,7 @@ import type { Result } from '../../application/interfaces';
 import { failure, isFailure } from '../../application/interfaces';
 import type { OrderStatus } from '../../domain/constants/order-status.constant';
 import { appContainer } from '../../infrastructure/di';
-import { requireAuth } from './session.helper';
+import { requireAuth, resolveRequiredHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
@@ -53,11 +53,9 @@ export async function checkInHubAction(
 
     const rawData = parseActionInput(input);
     if (!rawData.hubId) {
-      if (sessionRes.data.hubId) {
-        rawData.hubId = String(sessionRes.data.hubId);
-      } else {
-        const allHubs = await appContainer.hubRepository.findAll();
-        rawData.hubId = allHubs.length > 0 ? String(allHubs[0].getId()) : '91';
+      const resolvedHubId = await resolveRequiredHubId(sessionRes.data);
+      if (resolvedHubId) {
+        rawData.hubId = resolvedHubId;
       }
     }
     const parsed = CheckInHubInputSchema.safeParse(rawData);
@@ -100,11 +98,9 @@ export async function assignOrdersToShipperAction(
 
     const rawData = parseActionInput(input);
     if (!rawData.hubId) {
-      if (sessionRes.data.hubId) {
-        rawData.hubId = String(sessionRes.data.hubId);
-      } else {
-        const allHubs = await appContainer.hubRepository.findAll();
-        rawData.hubId = allHubs.length > 0 ? String(allHubs[0].getId()) : '91';
+      const resolvedHubId = await resolveRequiredHubId(sessionRes.data);
+      if (resolvedHubId) {
+        rawData.hubId = resolvedHubId;
       }
     }
     const parsed = AssignOrdersToShipperInputSchema.safeParse(rawData);
@@ -242,11 +238,9 @@ export async function processReturnOrderAction(
 
     const rawData = parseActionInput(input);
     if (!rawData.hubId) {
-      if (sessionRes.data.hubId) {
-        rawData.hubId = String(sessionRes.data.hubId);
-      } else {
-        const allHubs = await appContainer.hubRepository.findAll();
-        rawData.hubId = allHubs.length > 0 ? String(allHubs[0].getId()) : '91';
+      const resolvedHubId = await resolveRequiredHubId(sessionRes.data);
+      if (resolvedHubId) {
+        rawData.hubId = resolvedHubId;
       }
     }
     const parsed = ProcessReturnOrderInputSchema.safeParse(rawData);

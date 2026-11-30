@@ -73,3 +73,13 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.02`, `BR-06.01.03` | `AC-06.01.01` | `TC-06.01.01` | `tests/application/order_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.02` | `AC-06.01.01` | `TC-06.01.02` | `tests/domain/domain_layer.test.ts`, `tests/presentation/hooks-and-components.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.01` | `AC-06.01.02` | `TC-06.01.03` | `tests/application/dtos_validation.test.ts` | [`F06`](./F06-public-tracking.md) |
+| `F07` | `UC24` | `US-07.01` | `BR-07.01.01` | `AC-07.01.01` | `TC-07.01.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC24` | `US-07.01` | `BR-07.01.02` | `AC-07.01.02` | `TC-07.01.02` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC25` | `US-07.02` | `BR-07.02.02`, `BR-07.02.03` | `AC-07.02.01` | `TC-07.02.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC25` | `US-07.02` | `BR-07.02.01`, `BR-07.02.02` | `AC-07.02.02` | `TC-07.02.02` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC26` | `US-07.03` | `BR-07.03.01`, `BR-07.03.02` | `AC-07.03.01` | `TC-07.03.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC27` | `US-07.04` | `BR-07.04.01` | `AC-07.04.01` | `TC-07.04.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC27` | `US-07.04` | `BR-07.04.02` | `AC-07.04.02` | `TC-07.04.02` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC27` | `US-07.04` | `BR-07.04.03` | `AC-07.04.02` | `TC-07.04.03` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC28` | `US-07.05` | `BR-07.05.01`, `BR-07.05.02` | `AC-07.05.01` | `TC-07.05.01` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
+| `F07` | `UC28` | `US-07.05` | `BR-07.05.01` | `AC-07.05.02` | `TC-07.05.02` | `tests/application/hub_use_cases.test.ts` | [`F07`](./F07-hub-and-zone.md) |
