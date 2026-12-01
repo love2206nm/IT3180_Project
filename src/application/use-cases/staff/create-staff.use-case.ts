@@ -74,6 +74,11 @@ export class CreateStaffUseCase
             hubId: ['Trạm không hợp lệ'],
           });
         }
+        if (!hub.isActive()) {
+          return failure('Bưu cục được chọn hiện đang tạm ngừng hoạt động, không thể thêm nhân sự mới', {
+            hubId: ['Bưu cục đang tạm ngừng hoạt động'],
+          });
+        }
       }
 
       // 3. Kiểm tra tính duy nhất (Username, Email, Phone)

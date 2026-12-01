@@ -81,6 +81,11 @@ export class UpdateStaffUseCase
               hubId: ['Trạm không hợp lệ'],
             });
           }
+          if (!hub.isActive()) {
+            return failure('Bưu cục đích hiện đang tạm ngừng hoạt động, không thể điều chuyển nhân sự', {
+              hubId: ['Bưu cục đang tạm ngừng hoạt động'],
+            });
+          }
           targetUser.changeHub(input.hubId);
         }
       }

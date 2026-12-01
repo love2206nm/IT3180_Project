@@ -75,6 +75,11 @@ export class CreateOrderUseCase
             currentHubId: ['Trạm không hợp lệ'],
           });
         }
+        if (!hub.isActive()) {
+          return failure('Bưu cục tiếp nhận hiện đang tạm ngừng hoạt động, không thể tạo đơn hàng mới', {
+            currentHubId: ['Bưu cục đang tạm ngừng hoạt động'],
+          });
+        }
         hubName = hub.getName();
       }
 

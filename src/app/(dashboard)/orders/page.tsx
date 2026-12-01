@@ -9,7 +9,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { appContainer } from '../../../infrastructure/di';
-import { getCurrentUserSession } from '../../../presentation/actions/session.helper';
+import { getCurrentUserSession, getEffectiveHubId } from '../../../presentation/actions/session.helper';
 import { KiotAccordionFilter } from '../../../presentation/components/ui/kiot-accordion-filter';
 import { KiotOrdersTable } from '../../../presentation/components/orders/kiot-orders-table';
 import { KiotSummaryFooter } from '../../../presentation/components/ui/kiot-summary-footer';
@@ -36,6 +36,7 @@ export default async function OrdersListPage({ searchParams }: OrdersPageProps) 
   let ordersData = null;
 
   if (session) {
+    const effectiveHubId = (await getEffectiveHubId(session)) ?? undefined;
     const result = await appContainer.orders.getOrderList().execute(
       {
         page,
@@ -43,7 +44,7 @@ export default async function OrdersListPage({ searchParams }: OrdersPageProps) 
         trackingCode: searchTerm && searchTerm.startsWith('TRK') ? searchTerm : undefined,
         receiverPhone: searchTerm && !searchTerm.startsWith('TRK') ? searchTerm : undefined,
         status: statusFilter,
-        currentHubId: session.hubId ?? undefined,
+        currentHubId: effectiveHubId,
         sortOrder: 'desc',
       },
       session
