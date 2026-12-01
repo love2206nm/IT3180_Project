@@ -19,3 +19,6 @@ export * from './shipments';
 
 // Phân hệ 5: Báo cáo Hiệu suất & Đối soát COD (UC21 - UC22)
 export * from './cod';
+
+// Phân hệ 7: Quản lý Bưu cục & Tuyến giao (UC24 - UC28)
+export * from './hubs';

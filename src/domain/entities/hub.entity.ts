@@ -77,10 +77,24 @@ export class Hub {
     this.touch();
   }
 
-  public updateInfo(name: string, address: string, phone?: PhoneNumber | null): void {
-    this.name = name.trim();
-    this.address = address.trim();
-    if (phone !== undefined) this.phone = phone;
+  /**
+   * Cập nhật thông tin hành chính và liên hệ của Bưu cục (mã trạm code bất biến).
+   * @param info Thông tin cập nhật mới của bưu cục
+   */
+  public updateInfo(info: {
+    name?: string;
+    address?: string;
+    province?: string;
+    district?: string;
+    ward?: string | null;
+    phone?: PhoneNumber | null;
+  }): void {
+    if (info.name !== undefined) this.name = info.name.trim();
+    if (info.address !== undefined) this.address = info.address.trim();
+    if (info.province !== undefined) this.province = info.province.trim();
+    if (info.district !== undefined) this.district = info.district.trim();
+    if (info.ward !== undefined) this.ward = info.ward ? info.ward.trim() : null;
+    if (info.phone !== undefined) this.phone = info.phone;
     this.touch();
   }
 

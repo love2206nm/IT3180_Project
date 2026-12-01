@@ -6,6 +6,5 @@
 
 export * from './use-server-action';
 export * from './use-audio-feedback';
-export * from './use-barcode-scanner';
 export * from './use-debounce';
 export * from './use-geolocation';

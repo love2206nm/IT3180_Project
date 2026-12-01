@@ -27,7 +27,7 @@ import {
 import type { Result } from '../../application/interfaces';
 import { failure, success, isFailure, isSuccess } from '../../application/interfaces';
 import { appContainer } from '../../infrastructure/di';
-import { requireAuth } from './session.helper';
+import { requireAuth, getEffectiveHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
@@ -54,8 +54,10 @@ export async function getStaffListAction(
       return formatZodFailure(parsed.error);
     }
 
+    const effectiveHubId = parsed.data.hubId ?? (await getEffectiveHubId(sessionRes.data)) ?? undefined;
+
     const result = await appContainer.staff.getStaffList().execute(
-      parsed.data,
+      { ...parsed.data, hubId: effectiveHubId },
       sessionRes.data
     );
 

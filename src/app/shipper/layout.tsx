@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation';
 import { Header } from '../../presentation/components/layout/header';
 import { ShipperBottomNav } from '../../presentation/components/layout/shipper-bottom-nav';
 import { getCurrentUserSession } from '../../presentation/actions/session.helper';
+import { appContainer } from '../../infrastructure/di';
+import { HUB_STATUS } from '../../domain';
+import { isSuccess } from '../../application/interfaces';
 
 export default async function ShipperLayout({
   children,
@@ -15,10 +18,24 @@ export default async function ShipperLayout({
     redirect('/login');
   }
 
+  let resolvedHubName = session.hubId ? `Bưu Cục #${session.hubId}` : undefined;
+  if (session.hubId) {
+    const hubsRes = await appContainer.hubs.getHubList().execute(
+      { status: HUB_STATUS.ACTIVE },
+      session
+    );
+    if (isSuccess(hubsRes)) {
+      const matched = hubsRes.data.find((h) => String(h.id) === String(session.hubId));
+      if (matched) {
+        resolvedHubName = `${matched.code} - ${matched.name}`;
+      }
+    }
+  }
+
   const userProp = {
     username: session.username,
     role: session.role,
-    hubName: session.hubId ? `Bưu Cục #${session.hubId}` : undefined,
+    hubName: resolvedHubName,
   };
 
   return (

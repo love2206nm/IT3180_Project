@@ -21,7 +21,7 @@ import {
 import type { Result } from '../../application/interfaces';
 import { failure, isFailure, success } from '../../application/interfaces';
 import { appContainer } from '../../infrastructure/di';
-import { requireAuth } from './session.helper';
+import { requireAuth, getEffectiveHubId, resolveRequiredHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
 
@@ -48,8 +48,11 @@ export async function getHubStatisticsAction(
       return formatZodFailure(parsed.error);
     }
 
+    const effectiveHubId =
+      parsed.data.hubId ?? (await getEffectiveHubId(sessionRes.data)) ?? undefined;
+
     const result = await appContainer.cod.getHubStatistics().execute(
-      parsed.data,
+      { ...parsed.data, hubId: effectiveHubId },
       sessionRes.data
     );
 
@@ -155,10 +158,9 @@ export async function getCODSettlementsListAction(
       return failure(sessionRes.error);
     }
 
-    let targetHubId = hubId || (sessionRes.data.hubId ? String(sessionRes.data.hubId) : undefined);
+    const targetHubId = await resolveRequiredHubId(sessionRes.data, hubId);
     if (!targetHubId) {
-      const allHubs = await appContainer.hubRepository.findAll();
-      targetHubId = allHubs.length > 0 ? String(allHubs[0].getId()) : '91';
+      return success([]);
     }
     const settlements = await appContainer.codSettlementRepository.findByHub(targetHubId);
 

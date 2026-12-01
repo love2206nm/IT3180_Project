@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Package, Truck, ShieldCheck, Clock, Search, ArrowRight, Barcode, Phone, Building2, CheckCircle2, User } from 'lucide-react';
+import { Package, Truck, ShieldCheck, Clock, Search, ArrowRight, PackageCheck, Phone, Building2, CheckCircle2, User } from 'lucide-react';
 import { getCurrentUserSession } from '../presentation/actions/session.helper';
 import { USER_ROLE } from '../domain/constants/roles.constant';
 
@@ -141,13 +141,13 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-md border border-slate-200 bg-white p-5 shadow-2xs hover:border-[#0066CC]/50 transition-colors">
               <div className="h-9 w-9 rounded bg-blue-50 text-[#0066CC] flex items-center justify-center mb-3.5 border border-blue-100">
-                <Barcode className="w-5 h-5" />
+                <PackageCheck className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
-                <span>Nhập Xuất Kho & Quét Mã</span>
+                <span>Nhập Xuất Kho & Điều Phối</span>
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Tác nghiệp Inbound / Dispatch bằng mã vạch Barcode tốc độ cao, xác thực trạng thái bưu kiện lưu kho bưu cục chuẩn xác từng giây.
+                Tác nghiệp Inbound / Dispatch theo mã vận đơn chuẩn hóa, xác thực trạng thái bưu kiện lưu kho bưu cục chính xác từng bước.
               </p>
             </div>
 

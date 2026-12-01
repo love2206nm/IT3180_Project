@@ -36,6 +36,7 @@ Tra cứu toàn bộ ánh xạ tại: [`traceability-matrix.md`](./traceability-
 | **F04** | Điều phối & Vận hành Trạm | `UC15`–`UC20` | Sprint 2 | [`F04-shipment-operations.md`](./F04-shipment-operations.md) |
 | **F05** | Báo cáo KPI & Đối soát COD | `UC21`–`UC22` | Sprint 3 | [`F05-cod-and-reporting.md`](./F05-cod-and-reporting.md) |
 | **F06** | Tra cứu Vận đơn Công khai | `UC23` | Sprint 3 | [`F06-public-tracking.md`](./F06-public-tracking.md) |
+| **F07** | Quản lý Bưu cục & Tuyến giao | `UC24`–`UC28` | **Sprint 3** | [`F07-hub-and-zone.md`](./F07-hub-and-zone.md) |
 
 ---
 
@@ -55,7 +56,7 @@ Tra cứu toàn bộ ánh xạ tại: [`traceability-matrix.md`](./traceability-
 - **Cấu hình phần mềm:** Kiểm định biến môi trường Fail-Fast bằng Zod tại [`src/infrastructure/config/env.ts`](../../src/infrastructure/config/env.ts) (`DATABASE_URL`, `JWT_SECRET >= 32 ký tự`, `JWT_EXPIRES_IN`, `NODE_ENV`, `PORT`), Security Headers chuẩn OWASP tại [`next.config.mjs`](../../next.config.mjs), và đóng gói đa tầng qua [`Dockerfile`](../../Dockerfile) / [`deploy/docker-compose.yml`](../../deploy/docker-compose.yml) / [`render.yaml`](../../render.yaml).
 - **Giai đoạn phát triển (3 Sprint):**
   - **Giai đoạn 1 – Sprint 1 (Nền tảng & Nghiệp vụ cốt lõi):** Khởi tạo Clean Architecture + Schema CSDL + Phân hệ `F01` (Đăng nhập, Đổi mật khẩu, Hồ sơ cá nhân), `F02` (Quản lý Nhân sự, Khóa tài khoản, Phân tuyến Shipper) và `F03` (Tạo/Lọc/Chi tiết/Sửa/Hủy/Import Đơn hàng).
-  - **Giai đoạn 2 – Sprint 2 (Điều phối & Vận hành thực địa):** Phân hệ `F04` (`UC15`–`UC20`: Inbound Scan barcode + âm thanh, gán đơn Shipper theo đợt, giao thành công POD+COD, giao thất bại 3 lần & chuyển hoàn).
-  - **Giai đoạn 3 – Sprint 3 (Tài chính, Tra cứu công khai & Triển khai):** Phân hệ `F05` (`UC21`–`UC22`: KPI trạm, đối soát COD chống Double-Spending), `F06` (`UC23`: Tra cứu công khai che PII) và tối ưu Docker/Cloud Render.
+  - **Giai đoạn 2 – Sprint 2 (Điều phối & Vận hành thực địa):** Phân hệ `F04` (`UC15`–`UC20`: Nhập kho Inbound theo mã vận đơn + âm thanh phản hồi, gán đơn Shipper theo đợt, giao thành công POD+COD, giao thất bại 3 lần & chuyển hoàn).
+  - **Giai đoạn 3 – Sprint 3 (Tài chính, Tra cứu, Quản trị Đa bưu cục & Hoàn thiện):** Phân hệ `F05` (`UC21`–`UC22`: KPI trạm, đối soát COD chống Double-Spending), `F06` (`UC23`: Tra cứu công khai che PII), `F07` (`UC24`–`UC28`: Quản lý mạng lưới bưu cục, tuyến giao & chuyển ngữ cảnh bưu cục cho Admin), tối ưu Docker/Cloud Render.
 
 > Chi tiết kỹ thuật đầy đủ xem thêm tại [`docs/system/architecture_design.md`](../system/architecture_design.md#7-ng%C3%B4n-ng%E1%BB%AF-ph%C3%A1t-tri%E1%BB%83n-framework-c%E1%BA%A5u-h%C3%ACnh-ph%E1%BA%A7n-m%E1%BB%81m--giai-%C4%91o%E1%BA%A1n-ph%C3%A1t-tri%E1%BB%83n).
