@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>DeliveryHub — Prototype / Wireframe</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --brand: #0066cc;
+        --brand-dark: #0052a3;
+        --success: #16a34a;
+        --success-dark: #15803d;
+        --ink: #172033;
+        --muted: #64748b;
+        --line: #dce3eb;
+        --surface: #ffffff;
+        --canvas: #f3f5f8;
+        --soft-blue: #eff6ff;
+        --soft-green: #ecfdf3;
+        --soft-amber: #fff7e6;
+        --soft-red: #fff1f2;
+        --radius: 8px;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: var(--ink);
+        background: var(--canvas);
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      a { color: inherit; }
+      button, input, select { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 58px;
+        padding: 0 24px;
+        color: #fff;
+        background: var(--brand);
+      }
+      .brand-lockup { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        color: var(--brand);
+        background: #fff;
+        font-weight: 800;
+      }
+      .brand-name { font-size: 15px; font-weight: 750; letter-spacing: .02em; }
+      .hub-select {
+        padding: 8px 10px;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 6px;
+        color: white;
+        background: rgb(0 0 0 / 10%);
+        font-size: 12px;
+      }
+      .main-nav { display: flex; align-items: center; gap: 4px; flex: 1; }
+      .main-nav a {
+        padding: 9px 10px;
+        border-radius: 5px;
+        color: #eaf3ff;
+        font-size: 12px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .main-nav a:hover, .main-nav a[aria-current="page"] { color: #fff; background: rgb(255 255 255 / 16%); }
+      .top-action {
+        padding: 9px 13px;
+        border-radius: 6px;
+        color: #fff;
+        background: var(--success);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .top-action:hover { background: var(--success-dark); }
+
+      .prototype-intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 24px 28px 16px;
+      }
+      .eyebrow { margin: 0 0 6px; color: var(--brand); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(20px, 3vw, 28px); letter-spacing: -.025em; }
+      .intro-copy { max-width: 720px; margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .draft-chip { padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; color: #475569; background: white; font-size: 11px; white-space: nowrap; }
+
+      .screen-nav {
+        display: flex;
+        gap: 8px;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 28px 16px;
+        overflow-x: auto;
+      }
+      .screen-nav a {
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: #334155;
+        background: white;
+        font-size: 12px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .screen-nav a:hover { border-color: var(--brand); color: var(--brand); }
+      main { max-width: 1440px; margin: 0 auto; padding: 0 28px 40px; }
+      .screen { scroll-margin-top: 16px; margin-bottom: 32px; }
+      .screen-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 0 0 10px; }
+      .screen-heading h2 { margin: 0; font-size: 16px; }
+      .screen-route { color: var(--muted); font-family: Consolas, monospace; font-size: 11px; }
+      .app-surface { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 5px 18px rgb(15 23 42 / 5%); }
+      .app-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .page-title { display: flex; align-items: center; gap: 10px; }
+      .title-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; color: var(--brand); background: var(--soft-blue); font-weight: 800; }
+      .page-title h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .025em; }
+      .page-title p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+      .toolbar { display: flex; align-items: center; gap: 8px; }
+      .button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        min-height: 34px;
+        padding: 7px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #334155;
+        background: #fff;
+        font-size: 11px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button:hover { background: #f8fafc; }
+      .button-primary { border-color: var(--brand); color: #fff; background: var(--brand); }
+      .button-primary:hover { background: var(--brand-dark); }
+      .button-success { border-color: var(--success); color: #fff; background: var(--success); }
+      .button-success:hover { background: var(--success-dark); }
+      .button-large { min-height: 44px; padding: 10px 18px; font-size: 13px; }
+      .content-grid { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 12px; padding: 12px; }
+      .panel { border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+      .panel-heading { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border-bottom: 1px solid #edf0f4; font-size: 12px; font-weight: 750; }
+      .filter-content { padding: 11px 12px; }
+      .field { display: grid; gap: 5px; margin-bottom: 11px; }
+      .field label { color: #475569; font-size: 10px; font-weight: 700; }
+      .control {
+        width: 100%;
+        min-height: 34px;
+        padding: 8px 9px;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        color: var(--ink);
+        background: #fff;
+        font-size: 11px;
+      }
+      .filter-actions { display: flex; gap: 7px; margin-top: 14px; }
+      .filter-actions > * { flex: 1; }
+      .content-main { display: grid; gap: 10px; min-width: 0; }
+      .quick-search { display: flex; gap: 8px; padding: 9px; }
+      .quick-search .control { flex: 1; background: #f8fafc; }
+      .summary-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+      .metric { padding: 10px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+      .metric-label { color: var(--muted); font-size: 10px; }
+      .metric-value { margin-top: 5px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+      .metric-note { margin-top: 3px; color: var(--muted); font-size: 9px; }
+      .table-panel { min-width: 0; overflow: hidden; }
+      .table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #edf0f4; }
+      .table-toolbar strong { font-size: 12px; }
+      .table-toolbar span { color: var(--muted); font-size: 10px; }
+      .table-wrap { max-width: 100%; overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 9px 10px; color: #64748b; background: #f8fafc; font-size: 9px; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; white-space: nowrap; }
+      td { padding: 9px 10px; border-top: 1px solid #edf0f4; font-size: 10px; white-space: nowrap; }
+      tbody tr:hover > td { background: #fafcff; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; }
+      .subtext { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 400; }
+      .status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 99px; font-size: 9px; font-weight: 750; }
+      .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+      .status-blue { color: #0759b8; background: #eaf3ff; }
+      .status-amber { color: #9a5b00; background: var(--soft-amber); }
+      .status-green { color: #147d38; background: var(--soft-green); }
+      .status-red { color: #be123c; background: var(--soft-red); }
+      .expanded-cell { padding: 0 12px 12px; white-space: normal; }
+      .expanded-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 11px; border: 1px solid #dce9f8; border-radius: 6px; background: #f8fbff; }
+      .expanded-content strong { display: block; margin-bottom: 4px; color: #475569; font-size: 9px; text-transform: uppercase; }
+      .expanded-content span { color: #334155; font-size: 10px; }
+      .timeline-mini { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .timeline-mini span { padding: 4px 6px; border-radius: 4px; background: #eaf3ff; }
+      .summary-footer { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 7px; background: rgb(255 255 255 / 96%); box-shadow: 0 -4px 16px rgb(15 23 42 / 5%); font-size: 10px; }
+      .summary-footer strong { font-size: 11px; }
+      .pagination { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+
+      .pos-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(290px, .9fr); gap: 12px; padding: 14px; }
+      .form-stack { display: grid; gap: 10px; }
+      .form-card { padding: 13px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+      .form-card h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 12px; }
+      .form-card h4 span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--brand); background: var(--soft-blue); font-size: 10px; }
+      .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .form-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .receipt { position: sticky; top: 12px; align-self: start; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+      .receipt-title { padding: 13px; border-bottom: 1px dashed #cbd5e1; text-align: center; }
+      .receipt-title strong { display: block; font-size: 13px; }
+      .receipt-title span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+      .receipt-body { display: grid; gap: 9px; padding: 13px; }
+      .receipt-line { display: flex; justify-content: space-between; gap: 8px; color: #475569; font-size: 11px; }
+      .receipt-total { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 800; }
+      .receipt-note { padding: 9px; border-radius: 5px; color: #49627d; background: #f1f7fd; font-size: 9px; line-height: 1.45; }
+      .receipt .button { width: 100%; }
+
+      .warehouse-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 12px; padding: 14px; }
+      .scan-panel { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+      .scan-panel h4 { margin: 0; font-size: 13px; }
+      .scan-input { min-height: 52px; border: 2px solid var(--brand); font-family: Consolas, monospace; font-size: 16px; }
+      .scan-feedback { display: flex; gap: 9px; align-items: flex-start; padding: 10px; border: 1px solid #b7e4c7; border-radius: 6px; color: #166534; background: var(--soft-green); font-size: 11px; line-height: 1.5; }
+      .scan-queue { padding: 0 12px 10px; }
+      .queue-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #edf0f4; font-size: 10px; }
+
+      .tracking-shell { max-width: 880px; margin: 0 auto; padding: 18px; }
+      .public-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; background: var(--brand); }
+      .public-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+      .tracking-search { padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+      .tracking-search h3 { margin: 0; font-size: 18px; }
+      .tracking-search p { margin: 7px 0 14px; color: var(--muted); font-size: 11px; }
+      .tracking-form { display: flex; max-width: 570px; gap: 8px; margin: 0 auto; }
+      .tracking-result { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+      .tracking-card { padding: 15px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+      .tracking-card h4 { margin: 0 0 10px; font-size: 12px; }
+      .tracking-code { color: var(--brand); font-family: Consolas, monospace; font-size: 14px; font-weight: 800; }
+      .privacy-note { margin-top: 9px; color: var(--muted); font-size: 9px; }
+      .timeline { position: relative; display: grid; gap: 0; padding-left: 17px; }
+      .timeline::before { position: absolute; top: 6px; bottom: 8px; left: 4px; width: 2px; background: #dbeafe; content: ""; }
+      .timeline-item { position: relative; padding: 0 0 14px 8px; }
+      .timeline-item::before { position: absolute; top: 3px; left: -17px; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 1px var(--brand); content: ""; }
+      .timeline-item strong { display: block; font-size: 10px; }
+      .timeline-item span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+      .prototype-note { margin: 8px 0 0; color: var(--muted); font-size: 10px; text-align: right; }
+      footer { padding: 18px 24px; color: var(--muted); font-size: 10px; text-align: center; }
+
+      @media (max-width: 1050px) {
+        .topbar { gap: 10px; padding: 0 14px; }
+        .main-nav { overflow-x: auto; }
+        .content-grid { grid-template-columns: 220px minmax(0, 1fr); }
+        .summary-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      }
+      @media (max-width: 760px) {
+        .topbar { flex-wrap: wrap; padding: 10px 12px; }
+        .brand-lockup { flex: 1; }
+        .main-nav { order: 3; flex-basis: 100%; }
+        .main-nav a { padding: 8px; }
+        .prototype-intro { align-items: flex-start; flex-direction: column; padding: 18px 14px 12px; }
+        .screen-nav { padding: 0 14px 12px; }
+        main { padding: 0 12px 30px; }
+        .content-grid, .pos-layout, .warehouse-layout { grid-template-columns: 1fr; }
+        .app-header { align-items: flex-start; flex-direction: column; }
+        .toolbar { width: 100%; }
+        .toolbar .button { flex: 1; }
+        .summary-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .expanded-content { grid-template-columns: 1fr; }
+        .receipt { position: static; }
+        .tracking-shell { padding: 10px; }
+        .tracking-result { grid-template-columns: 1fr; }
+        .tracking-form { flex-direction: column; }
+        .tracking-form .button { min-height: 38px; }
+        .summary-footer { align-items: flex-start; flex-direction: column; }
+        .screen-heading { align-items: flex-start; flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+      @media print {
+        .topbar, .screen-nav, .toolbar, .prototype-note { display: none; }
+        body { background: #fff; }
+        main { max-width: none; padding: 0; }
+        .screen { break-inside: avoid; }
+        .app-surface { box-shadow: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand-lockup" href="#orders" aria-label="DeliveryHub — về màn hình đơn hàng" style="color:inherit;text-decoration:none">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span class="brand-name">DeliveryHub</span>
+      </a>
+      <label class="hub-select">
+        Bưu cục
+        <select aria-label="Chọn bưu cục" style="border:0;color:inherit;background:transparent;font-size:12px">
+          <option>HN-CG · Cầu Giấy</option>
+        </select>
+      </label>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#orders" aria-current="page">Tổng quan / Đơn hàng</a>
+        <a href="#warehouse">Vận chuyển &amp; Kho</a>
+        <a href="#orders">Sổ quỹ &amp; Đối soát</a>
+        <a href="#orders">Nhân sự</a>
+        <a href="#tracking">Tra cứu</a>
+      </nav>
+      <a class="top-action" href="#create">+ Tạo đơn</a>
+    </header>
+
+    <section class="prototype-intro" aria-labelledby="prototype-title">
+      <div>
+        <p class="eyebrow">Prototype / Wireframe</p>
+        <h1 id="prototype-title">Các luồng tác nghiệp chính</h1>
+        <p class="intro-copy">Bản mẫu tĩnh dựa trên phạm vi F03, F04 và F06. Dữ liệu là minh họa; bố cục, nhãn và thao tác cần được nhóm/người dùng xác nhận trước khi xem là thiết kế cuối.</p>
+      </div>
+      <span class="draft-chip">Bản nháp · không kết nối dữ liệu</span>
+    </section>
+
+    <nav class="screen-nav" aria-label="Chọn màn hình mẫu">
+      <a href="#orders">01 · Danh sách đơn</a>
+      <a href="#create">02 · Tạo đơn POS</a>
+      <a href="#warehouse">03 · Nhập trạm</a>
+      <a href="#tracking">04 · Tra cứu công khai</a>
+    </nav>
+
+    <main>
+      <section class="screen" id="orders" aria-labelledby="orders-title">
+        <div class="screen-heading">
+          <h2 id="orders-title">01 · Quản lý danh sách đơn hàng</h2>
+          <span class="screen-route">/orders</span>
+        </div>
+        <div class="app-surface">
+          <div class="app-header">
+            <div class="page-title">
+              <span class="title-icon" aria-hidden="true">Đ</span>
+              <div><h3>Quản lý danh sách đơn hàng</h3><p>Tìm kiếm, lọc trạng thái và xem nhanh lịch sử vận đơn</p></div>
+            </div>
+            <div class="toolbar">
+              <a class="button" href="#orders">Nhập Excel</a>
+              <a class="button button-success" href="#create">+ Tạo đơn quầy</a>
+            </div>
+          </div>
+          <div class="content-grid">
+            <aside class="panel" aria-label="Bộ lọc đơn hàng">
+              <div class="panel-heading"><span>Bộ lọc đơn hàng</span><a href="#orders" style="color:var(--brand);font-size:10px">Xóa lọc</a></div>
+              <div class="filter-content">
+                <div class="field"><label for="date-filter">Khoảng thời gian</label><select class="control" id="date-filter"><option>7 ngày gần nhất</option><option>Hôm nay</option><option>Tùy chọn</option></select></div>
+                <div class="field"><label for="status-filter">Trạng thái</label><select class="control" id="status-filter"><option>Tất cả trạng thái</option><option>Đang tại trạm</option><option>Đang giao</option><option>Đã giao</option></select></div>
+                <div class="field"><label for="shipper-filter">Shipper phụ trách</label><select class="control" id="shipper-filter"><option>Tất cả shipper</option><option>Nguyễn Văn A</option></select></div>
+                <div class="field"><label for="cod-filter">Tiền COD</label><select class="control" id="cod-filter"><option>Tất cả đơn</option><option>Có COD</option><option>Không có COD</option></select></div>
+                <div class="filter-actions"><button class="button button-primary" type="button">Áp dụng</button><button class="button" type="button">Đặt lại</button></div>
+              </div>
+            </aside>
+
+            <div class="content-main">
+              <div class="summary-cards" aria-label="Tóm tắt vận hành">
+                <div class="metric"><div class="metric-label">Tổng đơn trong bộ lọc</div><div class="metric-value">1.284</div><div class="metric-note">Dữ liệu minh họa</div></div>
+                <div class="metric"><div class="metric-label">Đang tại trạm</div><div class="metric-value">126</div><div class="metric-note">Cần xử lý tiếp</div></div>
+                <div class="metric"><div class="metric-label">Đang giao</div><div class="metric-value">83</div><div class="metric-note">Đã phân công shipper</div></div>
+                <div class="metric"><div class="metric-label">COD trong trang</div><div class="metric-value">24,6 tr</div><div class="metric-note">Chỉ tính các dòng đang hiển thị</div></div>
+              </div>
+              <form class="panel quick-search" action="#orders">
+                <label for="order-search" class="sr-only" style="position:absolute;left:-10000px">Tìm mã vận đơn hoặc số điện thoại</label>
+                <input class="control" id="order-search" type="search" placeholder="Tìm mã vận đơn (TRK) hoặc số điện thoại người nhận">
+                <button class="button button-primary" type="submit">Tìm kiếm</button>
+              </form>
+              <div class="panel table-panel">
+                <div class="table-toolbar"><strong>Đơn hàng mới cập nhật</strong><span>Hiển thị 1–25 / 1.284</span></div>
+                <div class="table-wrap">
+                  <table>
+                    <caption style="position:absolute;left:-10000px">Danh sách đơn hàng minh họa</caption>
+                    <thead><tr><th>Mã vận đơn</th><th>Người nhận</th><th>Ngày tạo</th><th>Trạng thái</th><th>Shipper</th><th>COD</th></tr></thead>
+                    <tbody>
+                      <tr><td class="mono">TRK-20261214-000124<span class="subtext">HN-CG</span></td><td>Nguyễn A.<span class="subtext">Cầu Giấy, Hà Nội</span></td><td>14/12/2026<span class="subtext">09:42</span></td><td><span class="status status-blue">Tại bưu cục</span></td><td>—</td><td>250.000 ₫</td></tr>
+                      <tr><td class="mono">TRK-20261214-000123<span class="subtext">HN-CG</span></td><td>Trần B.<span class="subtext">Nam Từ Liêm, Hà Nội</span></td><td>14/12/2026<span class="subtext">09:18</span></td><td><span class="status status-amber">Đang giao</span></td><td>Lê Minh K.</td><td>0 ₫</td></tr>
+                      <tr><td class="mono">TRK-20261214-000122<span class="subtext">HN-CG</span></td><td>Phạm C.<span class="subtext">Đống Đa, Hà Nội</span></td><td>14/12/2026<span class="subtext">08:55</span></td><td><span class="status status-green">Đã giao</span></td><td>Vũ Hải N.</td><td>480.000 ₫</td></tr>
+                      <tr><td class="mono">TRK-20261214-000121<span class="subtext">HN-CG</span></td><td>Đỗ D.<span class="subtext">Ba Đình, Hà Nội</span></td><td>14/12/2026<span class="subtext">08:31</span></td><td><span class="status status-red">Chờ chuyển hoàn</span></td><td>Nguyễn T. P.</td><td>120.000 ₫</td></tr>
+                      <tr>
+                        <td colspan="6" class="expanded-cell">
+                          <details open>
+                            <summary style="cursor:pointer;color:var(--brand);font-size:10px;font-weight:700">Chi tiết đang mở · Người gửi/nhận · COD · Timeline</summary>
+                            <div class="expanded-content" style="margin-top:9px">
+                              <div><strong>Người gửi</strong><span>Kho Trung Tâm Hà Nội · 09•••••678</span></div>
+                              <div><strong>Người nhận · COD</strong><span>Nguyễn A. · 0912***456 · 250.000 ₫</span></div>
+                              <div><strong>Lịch sử kiểm vết</strong><span class="timeline-mini"><span>Tạo đơn 09:12</span><span>Nhập trạm 09:42</span></span></div>
+                            </div>
+                          </details>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="summary-footer"><span><strong>1.284</strong> đơn · Tổng COD trang này <strong>24.600.000 ₫</strong></span><div class="pagination"><span>25 dòng / trang</span><button class="button" type="button" aria-label="Trang trước">‹</button><strong>1 / 52</strong><button class="button" type="button" aria-label="Trang sau">›</button></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="prototype-note">Bộ lọc, dữ liệu và phân trang chỉ minh họa; không gửi yêu cầu tới hệ thống.</p>
+      </section>
+
+      <section class="screen" id="create" aria-labelledby="create-title">
+        <div class="screen-heading"><h2 id="create-title">02 · Tạo đơn tại quầy (POS)</h2><span class="screen-route">/orders/create</span></div>
+        <div class="app-surface">
+          <div class="app-header">
+            <div class="page-title"><span class="title-icon" aria-hidden="true">+</span><div><h3>Tạo đơn hàng tại quầy</h3><p>Nhập thông tin bưu gửi và xem trước cước phí</p></div></div>
+            <a class="button" href="#orders">← Quay lại danh sách</a>
+          </div>
+          <div class="pos-layout">
+            <form class="form-stack" action="#create">
+              <section class="form-card">
+                <h4><span>1</span> Thông tin người gửi</h4>
+                <div class="form-row">
+                  <div class="field"><label for="sender-name">Tên người gửi</label><input class="control" id="sender-name" value="Kho Trung Tâm Hà Nội"></div>
+                  <div class="field"><label for="sender-phone">Số điện thoại</label><input class="control" id="sender-phone" value="0912345678" inputmode="tel"></div>
+                </div>
+                <div class="field" style="margin-bottom:0"><label for="sender-address">Địa chỉ lấy hàng</label><input class="control" id="sender-address" value="123 Xuân Thủy, Cầu Giấy, Hà Nội"></div>
+              </section>
+              <section class="form-card">
+                <h4><span>2</span> Thông tin người nhận</h4>
+                <div class="form-row">
+                  <div class="field"><label for="receiver-name">Tên người nhận *</label><input class="control" id="receiver-name" placeholder="Nhập họ tên"></div>
+                  <div class="field"><label for="receiver-phone">Số điện thoại *</label><input class="control" id="receiver-phone" placeholder="10 chữ số" inputmode="tel"></div>
+                </div>
+                <div class="field"><label for="receiver-address">Địa chỉ nhận *</label><input class="control" id="receiver-address" placeholder="Số nhà, đường, phường/xã"></div>
+                <div class="form-row three">
+                  <div class="field"><label for="province">Tỉnh / thành</label><select class="control" id="province"><option>Hà Nội</option></select></div>
+                  <div class="field"><label for="district">Quận / huyện</label><select class="control" id="district"><option>Cầu Giấy</option></select></div>
+                  <div class="field"><label for="ward">Phường / xã</label><select class="control" id="ward"><option>Dịch Vọng Hậu</option></select></div>
+                </div>
+              </section>
+              <section class="form-card">
+                <h4><span>3</span> Thông tin bưu gửi</h4>
+                <div class="form-row three">
+                  <div class="field"><label for="weight">Khối lượng (g) *</label><input class="control" id="weight" value="500" inputmode="numeric"></div>
+                  <div class="field"><label for="dimensions">Kích thước (cm)</label><input class="control" id="dimensions" value="20 × 15 × 5"></div>
+                  <div class="field"><label for="cod">Tiền thu hộ COD</label><input class="control" id="cod" value="250.000 ₫" inputmode="numeric"></div>
+                </div>
+                <div class="form-row">
+                  <div class="field"><label for="payer">Người trả cước</label><select class="control" id="payer"><option>Người nhận</option><option>Người gửi</option></select></div>
+                  <div class="field"><label for="notes">Ghi chú</label><input class="control" id="notes" placeholder="Lưu ý khi giao hàng"></div>
+                </div>
+              </section>
+            </form>
+            <aside class="receipt" aria-label="Phiếu gửi và cước phí ước tính">
+              <div class="receipt-title"><strong>PHIẾU GỬI · HN-CG</strong><span>Dự kiến · Mã vận đơn tạo sau khi xác nhận</span></div>
+              <div class="receipt-body">
+                <div class="receipt-line"><span>Khối lượng tính cước</span><strong>500 g</strong></div>
+                <div class="receipt-line"><span>Cước vận chuyển</span><strong>20.000 ₫</strong></div>
+                <div class="receipt-line"><span>COD cần thu</span><strong>250.000 ₫</strong></div>
+                <div class="receipt-total"><span>Người nhận thanh toán</span><span>270.000 ₫</span></div>
+                <div class="receipt-note">Cước hiển thị là ước tính theo dữ liệu mẫu. Giá trị cuối cùng cần được hệ thống xác nhận theo quy tắc nghiệp vụ.</div>
+                <button class="button button-success button-large" type="button">Tạo đơn</button>
+                <button class="button" type="reset">Làm mới biểu mẫu</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <p class="prototype-note">Mẫu giao diện bám theo luồng tạo đơn hiện có; các trường địa chỉ và cước phí chỉ minh họa.</p>
+      </section>
+
+      <section class="screen" id="warehouse" aria-labelledby="warehouse-title">
+        <div class="screen-heading"><h2 id="warehouse-title">03 · Vận hành kho — quét nhập trạm</h2><span class="screen-route">/shipments/inbound</span></div>
+        <div class="app-surface">
+          <div class="app-header">
+            <div class="page-title"><span class="title-icon" aria-hidden="true">QR</span><div><h3>Nhập hàng về bưu cục</h3><p>Bưu cục HN-CG · Quét mã để xác nhận bưu gửi đến trạm</p></div></div>
+            <div class="toolbar"><button class="button" type="button">Lịch sử quét</button><button class="button button-primary" type="button">Kết thúc đợt</button></div>
+          </div>
+          <div class="warehouse-layout">
+            <form class="scan-panel" action="#warehouse">
+              <h4>Quét hoặc nhập mã vận đơn</h4>
+              <label for="scan-code" style="position:absolute;left:-10000px">Mã vận đơn</label>
+              <input class="control scan-input" id="scan-code" placeholder="TRK-YYYYMMDD-XXXXXX" autocomplete="off">
+              <button class="button button-primary button-large" type="submit">Xác nhận nhập trạm</button>
+              <div class="scan-feedback" role="status"><strong aria-hidden="true">✓</strong><span><strong>Đã nhận mã minh họa</strong><br>Trạng thái chuyển đến “Tại bưu cục”; lưu lịch sử thao tác. Phản hồi âm thanh chỉ phát khi người dùng bật thiết bị.</span></div>
+            </form>
+            <div class="panel">
+              <div class="panel-heading"><span>Đợt tiếp nhận hiện tại</span><span class="status status-blue">Đang xử lý</span></div>
+              <div class="scan-queue">
+                <div class="queue-item"><span><strong class="mono">TRK-20261214-000124</strong><span class="subtext">09:42 · Nhân viên: Nguyễn A.</span></span><span class="status status-green">Thành công</span></div>
+                <div class="queue-item"><span><strong class="mono">TRK-20261214-000123</strong><span class="subtext">09:39 · Nhân viên: Nguyễn A.</span></span><span class="status status-green">Thành công</span></div>
+                <div class="queue-item"><span><strong class="mono">TRK-20261214-000120</strong><span class="subtext">09:35 · Mã không tìm thấy</span></span><span class="status status-red">Cần kiểm tra</span></div>
+                <div class="summary-footer"><span><strong>2</strong> nhận thành công · <strong>1</strong> cần kiểm tra</span><span>Dữ liệu minh họa</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="prototype-note">Không kết nối barcode scanner, âm thanh, kho dữ liệu hay trạng thái đơn thật.</p>
+      </section>
+
+      <section class="screen" id="tracking" aria-labelledby="tracking-title">
+        <div class="screen-heading"><h2 id="tracking-title">04 · Tra cứu vận đơn công khai</h2><span class="screen-route">/tracking</span></div>
+        <div class="app-surface" style="background:var(--canvas)">
+          <div class="public-header"><div class="public-brand"><span class="brand-mark" aria-hidden="true">D</span> DeliveryHub · Tra cứu vận đơn</div><a href="#orders" style="color:#fff;font-size:10px">Đăng nhập cán bộ</a></div>
+          <div class="tracking-shell">
+            <section class="tracking-search">
+              <h3>Theo dõi hành trình bưu phẩm</h3>
+              <p>Nhập mã vận đơn để xem trạng thái và các mốc vận chuyển</p>
+              <form class="tracking-form" action="#tracking">
+                <label for="tracking-code" style="position:absolute;left:-10000px">Mã vận đơn</label>
+                <input class="control" id="tracking-code" value="TRK-20261214-000124" placeholder="Nhập mã vận đơn">
+                <button class="button button-primary" type="submit">Tra cứu</button>
+              </form>
+            </section>
+            <div class="tracking-result">
+              <section class="tracking-card">
+                <h4>Thông tin đơn hàng</h4>
+                <div class="tracking-code">TRK-20261214-000124</div>
+                <p style="margin:10px 0 0"><span class="status status-amber">Đang giao</span></p>
+                <p style="margin:12px 0 0;font-size:10px">Người nhận: <strong>N***** A*</strong><br>Điện thoại: <strong>0912***456</strong><br>Khu vực: Cầu Giấy, Hà Nội</p>
+                <p class="privacy-note">Thông tin cá nhân được che trên trang tra cứu công khai.</p>
+              </section>
+              <section class="tracking-card">
+                <h4>Hành trình vận chuyển</h4>
+                <div class="timeline">
+                  <div class="timeline-item"><strong>Đang giao đến người nhận</strong><span>14/12/2026 · 10:15 · Bưu cục Cầu Giấy</span></div>
+                  <div class="timeline-item"><strong>Đã xuất bưu cục</strong><span>14/12/2026 · 09:50 · Bưu cục Cầu Giấy</span></div>
+                  <div class="timeline-item"><strong>Đã tiếp nhận tại bưu cục</strong><span>14/12/2026 · 09:42 · Bưu cục Cầu Giấy</span></div>
+                  <div class="timeline-item"><strong>Đơn hàng được tạo</strong><span>14/12/2026 · 09:12</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <p class="prototype-note">Mã, tên và thời gian đều là dữ liệu mẫu; không phản ánh một vận đơn thật.</p>
+      </section>
+    </main>
+    <footer>DeliveryHub · Prototype minh họa theo phạm vi đồ án IT3180 · Không kết nối dữ liệu thật</footer>
+  </body>
+</html>
