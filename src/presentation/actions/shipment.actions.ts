@@ -27,7 +27,9 @@ import type { OrderStatus } from '../../domain/constants/order-status.constant';
 import { appContainer } from '../../infrastructure/di';
 import { requireAuth, resolveRequiredHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
-import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
+import { formatZodFailure } from './action-utils.helper';
+import { ORDER_STATUS_REFRESH_PATHS } from '../constants/order-status-refresh-paths.constant';
+import { orderStatusSubject } from '../observers/order-status-events';
 
 /** Các vai trò quản lý điều phối kho bưu cục */
 const HUB_OPERATOR_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER, USER_ROLE.HUB_STAFF];
@@ -69,8 +71,10 @@ export async function checkInHubAction(
     );
 
     if (result.success) {
-      safeRevalidatePath('/shipments/inbound');
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: [result.data.orderId],
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.CHECKED_IN,
+      });
     }
 
     return result;
@@ -114,9 +118,10 @@ export async function assignOrdersToShipperAction(
     );
 
     if (result.success) {
-      safeRevalidatePath('/shipments/dispatch');
-      safeRevalidatePath('/shipper/deliveries');
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: result.data.assignedOrderIds,
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.ASSIGNED,
+      });
     }
 
     return result;
@@ -164,8 +169,10 @@ export async function markDeliveredAction(
     );
 
     if (result.success) {
-      safeRevalidatePath('/shipper/deliveries');
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: [result.data.orderId],
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.DELIVERY,
+      });
     }
 
     return result;
@@ -210,8 +217,10 @@ export async function markFailedAttemptAction(
     );
 
     if (result.success) {
-      safeRevalidatePath('/shipper/deliveries');
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: [result.data.orderId],
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.DELIVERY,
+      });
     }
 
     return result;
@@ -254,8 +263,10 @@ export async function processReturnOrderAction(
     );
 
     if (result.success) {
-      safeRevalidatePath('/shipments/returns');
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: [result.data.orderId],
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.RETURNED,
+      });
     }
 
     return result;

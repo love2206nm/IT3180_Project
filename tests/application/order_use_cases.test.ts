@@ -109,6 +109,36 @@ describe('Application Layer: Order & Tracking Use Cases (UC09 - UC14, UC23)', ()
       }
     });
 
+    it('uses a supplied shipping fee through the fixed-fee strategy', async () => {
+      const useCase = new CreateOrderUseCase(orderRepo, hubRepo);
+      const res = await useCase.execute(
+        {
+          currentHubId: 'hub-01',
+          senderName: 'Shop A',
+          senderPhone: '0912345678',
+          senderAddress: 'Số 1 Phố Huế',
+          receiverName: 'Khách B',
+          receiverPhone: '0987654321',
+          receiverAddress: 'Số 20 Cầu Giấy',
+          receiverProvince: 'Hà Nội',
+          receiverDistrict: 'Cầu Giấy',
+          weightGram: 500,
+          lengthCm: 10,
+          widthCm: 10,
+          heightCm: 10,
+          codAmount: 0,
+          shippingFee: 42000,
+          paymentBy: PAYMENT_BY.SENDER,
+        },
+        mockStaffContext
+      );
+
+      assert.equal(res.success, true);
+      if (res.success) {
+        assert.equal(res.data.shippingFee, 42000);
+      }
+    });
+
     it('[SEC-P05] prevents unauthenticated order creation (Fail-Closed)', async () => {
       const useCase = new CreateOrderUseCase(orderRepo, hubRepo);
       const res = await useCase.execute({

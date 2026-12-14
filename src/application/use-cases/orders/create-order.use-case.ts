@@ -17,6 +17,11 @@ import { PhoneNumber } from '../../../domain/value-objects/phone-number.vo';
 import { Address } from '../../../domain/value-objects/address.vo';
 import { Money } from '../../../domain/value-objects/money.vo';
 import { PackageDimensions } from '../../../domain/value-objects/package-dimensions.vo';
+import {
+  FixedShippingFeeStrategy,
+  type ShippingFeeStrategy,
+  WeightBasedShippingFeeStrategy,
+} from '../../../domain/services/shipping-fee.strategy';
 import { type CreateOrderInputDTO, type OrderDetailDTO } from '../../dtos/order.dto';
 import { ORDER_STATUS } from '../../../domain/constants/order-status.constant';
 import { PAYMENT_STATUS } from '../../../domain/constants/payment.constant';
@@ -25,9 +30,19 @@ import { USER_ROLE } from '../../../domain/constants/roles.constant';
 export class CreateOrderUseCase
   implements IUseCase<CreateOrderInputDTO, Result<OrderDetailDTO, string>>
 {
+  /**
+   * Khởi tạo use case tạo đơn hàng.
+   *
+   * @param orderRepository Repository lưu đơn và audit log
+   * @param hubRepository Repository tra cứu trạm nhận
+   * @param shippingFeeStrategy Chiến lược tính cước mặc định khi không nhập phí
+   * @returns Instance của use case
+   * @throws {never} Không phát sinh lỗi khi khởi tạo
+   */
   constructor(
     private readonly orderRepository: IOrderRepository,
-    private readonly hubRepository: IHubRepository
+    private readonly hubRepository: IHubRepository,
+    private readonly shippingFeeStrategy: ShippingFeeStrategy = new WeightBasedShippingFeeStrategy()
   ) {}
 
   /**
@@ -37,6 +52,7 @@ export class CreateOrderUseCase
    * @param input Dữ liệu tạo đơn
    * @param securityContext Ngữ cảnh người dùng đang thao tác
    * @returns {Promise<Result<OrderDetailDTO, string>>}
+   * @throws {never} Lỗi nghiệp vụ và hạ tầng được chuyển thành failure result
    */
   public async execute(
     input: CreateOrderInputDTO,
@@ -103,22 +119,12 @@ export class CreateOrderUseCase
         input.weightGram
       );
 
-      // 4. Tính toán cước phí vận chuyển chuẩn logistics nếu chưa cung cấp
-      let shippingFeeAmount = input.shippingFee;
-      if (shippingFeeAmount === undefined || shippingFeeAmount === null) {
-        const billableWeight = dimensions.getBillableWeightGram();
-        const baseFee = 20000; // 20.000 VNĐ cho 1.000g đầu tiên
-        if (billableWeight <= 1000) {
-          shippingFeeAmount = baseFee;
-        } else {
-          const extraWeight = billableWeight - 1000;
-          const extraSteps = Math.ceil(extraWeight / 500);
-          shippingFeeAmount = baseFee + extraSteps * 5000; // 5.000 VNĐ cho mỗi 500g tiếp theo
-        }
-      }
-
       const codAmountVo = Money.fromNumber(input.codAmount);
-      const shippingFeeVo = Money.fromNumber(shippingFeeAmount);
+      const selectedShippingFeeStrategy =
+        input.shippingFee === undefined || input.shippingFee === null
+          ? this.shippingFeeStrategy
+          : new FixedShippingFeeStrategy(Money.fromNumber(input.shippingFee));
+      const shippingFeeVo = selectedShippingFeeStrategy.calculate(dimensions);
 
       // 5. Trạng thái khởi tạo: Nếu đã tại trạm thì là AT_HUB, ngược lại là CREATED
       const initialStatus = hubId ? ORDER_STATUS.AT_HUB : ORDER_STATUS.CREATED;

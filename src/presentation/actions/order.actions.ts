@@ -31,6 +31,8 @@ import { appContainer } from '../../infrastructure/di';
 import { requireAuth, getEffectiveHubId } from './session.helper';
 import { parseActionInput } from './form-parser.helper';
 import { formatZodFailure, safeRevalidatePath } from './action-utils.helper';
+import { orderStatusSubject } from '../observers/order-status-events';
+import { ORDER_STATUS_REFRESH_PATHS } from '../constants/order-status-refresh-paths.constant';
 
 /** Các vai trò được phép tạo và sửa đổi đơn hàng tại trạm */
 const ORDER_OPERATOR_ROLES = [USER_ROLE.ADMIN, USER_ROLE.HUB_MANAGER, USER_ROLE.HUB_STAFF];
@@ -99,7 +101,10 @@ export async function createOrderAction(
     );
 
     if (result.success) {
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: [result.data.id],
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.CREATED,
+      });
     }
 
     return result;
@@ -249,7 +254,10 @@ export async function cancelOrderAction(
     );
 
     if (isSuccess(result)) {
-      safeRevalidatePath('/orders');
+      orderStatusSubject.notify({
+        orderIds: [parsed.data.id],
+        refreshPaths: ORDER_STATUS_REFRESH_PATHS.CANCELLED,
+      });
       return success({ message: 'Hủy đơn hàng thành công' });
     }
 

@@ -35,6 +35,18 @@ export const DELIVERY_CONSTRAINTS = {
   /** Cước phí vận chuyển tối đa cho 1 đơn hàng (10 triệu VNĐ) */
   MAX_SHIPPING_FEE_VND: 10000000,
 
+  /** Cước phí cơ bản cho 1.000g tính cước đầu tiên */
+  BASE_SHIPPING_FEE_VND: 20000,
+
+  /** Khối lượng tính cước đã bao gồm trong phí cơ bản */
+  BASE_BILLABLE_WEIGHT_GRAM: 1000,
+
+  /** Khối lượng mỗi bậc phụ phí */
+  ADDITIONAL_SHIPPING_STEP_GRAM: 500,
+
+  /** Phụ phí cho mỗi bậc khối lượng vượt mức cơ bản */
+  ADDITIONAL_SHIPPING_FEE_VND: 5000,
+
   /** Số lượng đơn hàng tối đa trong 1 lần import Excel hàng loạt (chống OOM DoS) */
   MAX_IMPORT_BATCH_SIZE: 200,
 
