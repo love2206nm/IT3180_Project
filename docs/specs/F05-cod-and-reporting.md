@@ -51,4 +51,4 @@
 | TC ID | Liên kết AC / BR | Mô tả kịch bản kiểm thử | File Test |
 | :--- | :--- | :--- | :--- |
 | **TC-05.02.01** | `AC-05.02.01`, `AC-05.02.02`, `BR-05.02.02`, `BR-05.02.03` | Tạo phiên đối soát COD, duyệt `CONFIRMED` và từ chối `REJECTED` thành công | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts`, `tests/presentation/actions.test.ts` |
-| **TC-05.02.02** | `AC-05.02.03`, `BR-05.02.01` | Phát hiện đơn hàng đã nằm trong phiên nộp đang xử lý/hoàn tất để chống Double-Spending | `tests/infrastructure/repositories.test.ts` |
+| **TC-05.02.02** | `AC-05.02.03`, `BR-05.02.01` | Từ chối đơn đã nằm trong phiên nộp đang xử lý/hoàn tất hoặc bị lặp ID trong cùng request để chống Double-Spending | `tests/application/cod_use_cases.test.ts`, `tests/application/dtos_validation.test.ts`, `tests/infrastructure/repositories.test.ts` |

@@ -74,6 +74,13 @@ export class CreateCODSettlementUseCase
         return failure('Bạn không có quyền tạo phiên nộp tiền COD');
       }
 
+      const uniqueOrderIds = new Set(input.orderIds.map((orderId) => orderId.trim()));
+      if (uniqueOrderIds.size !== input.orderIds.length) {
+        return failure('Danh sách đơn hàng không được chứa mã đơn trùng lặp', {
+          orderIds: ['Mỗi đơn hàng chỉ được xuất hiện một lần trong phiên nộp COD'],
+        });
+      }
+
       const shipper = await this.userRepository.findById(effectiveShipperId);
       if (!shipper) {
         return failure('Shipper không tồn tại trên hệ thống');

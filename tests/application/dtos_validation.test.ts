@@ -302,6 +302,13 @@ describe('Application Layer: Zod Schemas & DTO Validation Suite', () => {
       });
       assert.equal(valid.shipperId, 'ship-01');
       assert.equal(valid.orderIds.length, 3);
+
+      assert.throws(() =>
+        CreateCODSettlementInputSchema.parse({
+          hubId: 'hub-01',
+          orderIds: ['ord-01', 'ord-01'],
+        })
+      );
     });
 
     it('ReviewCODSettlementInputSchema: validates CONFIRM and REJECT decisions', () => {

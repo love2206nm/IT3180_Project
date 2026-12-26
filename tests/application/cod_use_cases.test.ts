@@ -219,6 +219,16 @@ describe('Application Layer: COD & KPI Use Cases (UC21, UC22)', () => {
 
       // 4. Shipper nộp tiền COD cuối ca
       const createSettlement = new CreateCODSettlementUseCase(codRepo, orderRepo, hubRepo, userRepo);
+      const duplicateOrderRes = await createSettlement.execute(
+        {
+          hubId: 'hub-01',
+          shipperId: 'ship-01',
+          orderIds: [ord1.data.id, ord1.data.id],
+        },
+        mockShipperContext
+      );
+      assert.equal(duplicateOrderRes.success, false);
+
       const settlementRes = await createSettlement.execute(
         {
           hubId: 'hub-01',
@@ -226,7 +236,7 @@ describe('Application Layer: COD & KPI Use Cases (UC21, UC22)', () => {
           orderIds: [ord1.data.id, ord2.data.id],
           notes: 'Nộp tiền ca chiều',
         },
-        { userId: 'ship-01', username: 'shipper01', role: USER_ROLE.SHIPPER, hubId: 'hub-01' }
+        mockShipperContext
       );
 
       assert.equal(settlementRes.success, true);
