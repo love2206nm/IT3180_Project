@@ -68,6 +68,11 @@ export class CreateCODSettlementUseCase
           return failure('Bạn chỉ có quyền tạo phiên nộp COD tại trạm của mình');
         }
       } else if (
+        securityContext.role === USER_ROLE.SHIPPER &&
+        String(input.hubId) !== String(securityContext.hubId)
+      ) {
+        return failure('Shipper chỉ có thể tạo phiên nộp COD tại trạm của mình');
+      } else if (
         securityContext.role !== USER_ROLE.ADMIN &&
         securityContext.role !== USER_ROLE.SHIPPER
       ) {
@@ -77,6 +82,10 @@ export class CreateCODSettlementUseCase
       const shipper = await this.userRepository.findById(effectiveShipperId);
       if (!shipper) {
         return failure('Shipper không tồn tại trên hệ thống');
+      }
+
+      if (String(shipper.getHubId()) !== String(input.hubId)) {
+        return failure('Shipper không thuộc trạm của phiên nộp COD');
       }
 
       const hub = await this.hubRepository.findById(input.hubId);
@@ -101,6 +110,12 @@ export class CreateCODSettlementUseCase
         const order = await this.orderRepository.findById(orderId);
         if (!order) {
           return failure(`Đơn hàng ID "${orderId}" không tồn tại trên hệ thống`);
+        }
+
+        if (String(order.getCurrentHubId()) !== String(input.hubId)) {
+          return failure(
+            `Đơn hàng "${order.getTrackingCode().getValue()}" không thuộc trạm của phiên nộp COD`
+          );
         }
 
         if (String(order.getAssignedShipperId()) !== String(effectiveShipperId)) {

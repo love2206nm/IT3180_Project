@@ -20,6 +20,7 @@ import {
 } from './mocks/in-memory-repositories';
 import { User } from '../../src/domain/entities/user.entity';
 import { Hub } from '../../src/domain/entities/hub.entity';
+import { Order } from '../../src/domain/entities/order.entity';
 import { PhoneNumber } from '../../src/domain/value-objects/phone-number.vo';
 import { USER_ROLE } from '../../src/domain/constants/roles.constant';
 import { USER_STATUS } from '../../src/domain/constants/user-status.constant';
@@ -219,6 +220,81 @@ describe('Application Layer: COD & KPI Use Cases (UC21, UC22)', () => {
 
       // 4. Shipper nộp tiền COD cuối ca
       const createSettlement = new CreateCODSettlementUseCase(codRepo, orderRepo, hubRepo, userRepo);
+      await hubRepo.save(
+        new Hub({
+          id: 'hub-02',
+          code: 'HUB-SGN-01',
+          name: 'Trạm Quận 1',
+          address: '2 Nguyễn Bỉnh Khiêm',
+          province: 'Hồ Chí Minh',
+          district: 'Quận 1',
+          status: HUB_STATUS.ACTIVE,
+        })
+      );
+
+      const crossHubResult = await createSettlement.execute(
+        { hubId: 'hub-02', orderIds: [ord1.data.id] },
+        mockShipperContext
+      );
+      assert.equal(crossHubResult.success, false);
+      if (!crossHubResult.success) {
+        assert.match(
+          crossHubResult.error,
+          /Shipper chỉ có thể tạo phiên nộp COD tại trạm của mình/
+        );
+      }
+
+      const adminContext: SecurityContext = {
+        userId: 'admin-01',
+        username: 'admin',
+        role: USER_ROLE.ADMIN,
+        hubId: null,
+      };
+      const wrongShipperHubResult = await createSettlement.execute(
+        { hubId: 'hub-02', shipperId: 'ship-01', orderIds: [ord1.data.id] },
+        adminContext
+      );
+      assert.equal(wrongShipperHubResult.success, false);
+
+      const deliveredOrder = await orderRepo.findById(ord2.data.id);
+      assert.ok(deliveredOrder);
+      if (!deliveredOrder) return;
+      const crossHubOrder = await orderRepo.save(
+        new Order({
+          id: 'cross-hub-order',
+          trackingCode: deliveredOrder.getTrackingCode(),
+          currentHubId: 'hub-02',
+          assignedShipperId: 'ship-01',
+          senderName: deliveredOrder.getSenderName(),
+          senderPhone: deliveredOrder.getSenderPhone(),
+          senderAddress: deliveredOrder.getSenderAddress(),
+          receiverName: deliveredOrder.getReceiverName(),
+          receiverPhone: deliveredOrder.getReceiverPhone(),
+          receiverAddress: deliveredOrder.getReceiverAddress(),
+          dimensions: deliveredOrder.getDimensions(),
+          codAmount: deliveredOrder.getCodAmount(),
+          shippingFee: deliveredOrder.getShippingFee(),
+          paymentBy: deliveredOrder.getPaymentBy(),
+          paymentStatus: deliveredOrder.getPaymentStatus(),
+          currentStatus: deliveredOrder.getCurrentStatus(),
+        })
+      );
+      const wrongOrderHubResult = await createSettlement.execute(
+        {
+          hubId: 'hub-01',
+          shipperId: 'ship-01',
+          orderIds: [String(crossHubOrder.getId())],
+        },
+        adminContext
+      );
+      assert.equal(wrongOrderHubResult.success, false);
+      if (!wrongOrderHubResult.success) {
+        assert.match(
+          wrongOrderHubResult.error,
+          /không thuộc trạm của phiên nộp COD/
+        );
+      }
+
       const settlementRes = await createSettlement.execute(
         {
           hubId: 'hub-01',

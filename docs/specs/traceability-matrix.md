@@ -70,6 +70,7 @@ Tài liệu này cung cấp danh sách truy xuất tức thời giữa **Chức 
 | `F05` | `UC21` | `US-05.01` | `BR-05.01.01` | `AC-05.01.01` | `TC-05.01.01` | `tests/application/cod_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.02`, `BR-05.02.03` | `AC-05.02.01`–`02` | `TC-05.02.01` | `tests/application/cod_use_cases.test.ts`, `tests/presentation/actions.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F05` | `UC22` | `US-05.02` | `BR-05.02.01` | `AC-05.02.03` | `TC-05.02.02` | `tests/infrastructure/repositories.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
+| `F05` | `UC22` | `US-05.02` | `BR-05.02.02` | `AC-05.02.04` | `TC-05.02.03` | `tests/application/cod_use_cases.test.ts` | [`F05`](./F05-cod-and-reporting.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.02`, `BR-06.01.03` | `AC-06.01.01` | `TC-06.01.01` | `tests/application/order_use_cases.test.ts`, `tests/e2e/delivery_hub_lifecycle.e2e.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.02` | `AC-06.01.01` | `TC-06.01.02` | `tests/domain/domain_layer.test.ts`, `tests/presentation/hooks-and-components.test.ts` | [`F06`](./F06-public-tracking.md) |
 | `F06` | `UC23` | `US-06.01` | `BR-06.01.01` | `AC-06.01.02` | `TC-06.01.03` | `tests/application/dtos_validation.test.ts` | [`F06`](./F06-public-tracking.md) |
